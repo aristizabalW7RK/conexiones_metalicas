@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd soldarte-frontend && npm ci",
+  "buildCommand": "cd soldarte-frontend && npm run build",
+  "outputDirectory": "soldarte-frontend/dist/soldarte-frontend/browser",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{soldarte-frontend/**,uploads_data/**,uploads/**,uploads_local/**,backend/tests/**,alembic/**,.venv/**,backup_railway/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

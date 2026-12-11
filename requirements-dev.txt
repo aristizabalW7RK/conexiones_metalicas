@@ -1,0 +1,6 @@
+# Desarrollo local, migraciones y tests: pip install -r requirements-dev.txt
+-r requirements.txt
+alembic==1.13.1
+uvicorn==0.49.0
+pytest==9.0.3
+python-dotenv==1.2.2

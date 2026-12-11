@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 
 from backend.core.config import settings
-from backend.core.database import Base
+from backend.core.database import Base, normalizar_url
 from backend.models.models import *  # noqa: F403
 
 config = context.config
@@ -14,7 +14,8 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+# "%" debe escaparse para configparser (contraseñas con caracteres codificados).
+config.set_main_option("sqlalchemy.url", normalizar_url(settings.DATABASE_URL).replace("%", "%%"))
 
 target_metadata = Base.metadata
 

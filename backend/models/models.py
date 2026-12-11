@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, Date, DateTime, Numeric, ForeignKey, Text
+from sqlalchemy import Column, Integer, String, Boolean, Date, DateTime, Numeric, ForeignKey, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from backend.core.database import Base
@@ -14,14 +14,14 @@ class Usuario(Base):
     es_admin = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
-    cotizaciones = relationship("Cotizacion", back_populates="usuario")
-    favoritos = relationship("Favorito", back_populates="usuario")
+    cotizaciones = relationship("Cotizacion", back_populates="usuario", passive_deletes=True)
+    favoritos = relationship("Favorito", back_populates="usuario", cascade="all, delete-orphan", passive_deletes=True)
 
 
 class Categoria(Base):
     __tablename__ = "categoria"
     id = Column(Integer, primary_key=True, index=True)
-    nombre = Column(String(100), nullable=False)
+    nombre = Column(String(100), nullable=False, unique=True)
     descripcion = Column(Text, nullable=True)
 
     obras = relationship("Obra", back_populates="categoria")
@@ -30,7 +30,7 @@ class Categoria(Base):
 class Obra(Base):
     __tablename__ = "obra"
     id = Column(Integer, primary_key=True, index=True)
-    categoria_id = Column(Integer, ForeignKey("categoria.id"), nullable=False)
+    categoria_id = Column(Integer, ForeignKey("categoria.id"), nullable=False, index=True)
     titulo = Column(String(200), nullable=False)
     descripcion = Column(Text, nullable=True)
     ubicacion = Column(String(200), nullable=True)
@@ -45,7 +45,7 @@ class Obra(Base):
 class ImagenObra(Base):
     __tablename__ = "imagen_obra"
     id = Column(Integer, primary_key=True, index=True)
-    obra_id = Column(Integer, ForeignKey("obra.id"), nullable=False)
+    obra_id = Column(Integer, ForeignKey("obra.id", ondelete="CASCADE"), nullable=False, index=True)
     url = Column(String(500), nullable=False)
     es_portada = Column(Boolean, default=False)
     orden = Column(Integer, default=0)
@@ -65,14 +65,14 @@ class Producto(Base):
     imagen_url = Column(String(500), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
-    favoritos = relationship("Favorito", back_populates="producto")
+    favoritos = relationship("Favorito", back_populates="producto", cascade="all, delete-orphan", passive_deletes=True)
     imagenes = relationship("ImagenProducto", back_populates="producto", cascade="all, delete-orphan")
 
 
 class ImagenProducto(Base):
     __tablename__ = "imagen_producto"
     id = Column(Integer, primary_key=True, index=True)
-    producto_id = Column(Integer, ForeignKey("producto.id"), nullable=False)
+    producto_id = Column(Integer, ForeignKey("producto.id", ondelete="CASCADE"), nullable=False, index=True)
     url = Column(String(500), nullable=False)
     es_portada = Column(Boolean, default=False)
     orden = Column(Integer, default=0)
@@ -83,7 +83,7 @@ class ImagenProducto(Base):
 class Cotizacion(Base):
     __tablename__ = "cotizacion"
     id = Column(Integer, primary_key=True, index=True)
-    usuario_id = Column(Integer, ForeignKey("usuario.id"), nullable=True)
+    usuario_id = Column(Integer, ForeignKey("usuario.id", ondelete="SET NULL"), nullable=True, index=True)
     nombre_cliente = Column(String(100), nullable=False)
     telefono = Column(String(20), nullable=False)
     email = Column(String(100), nullable=False)
@@ -98,9 +98,10 @@ class Cotizacion(Base):
 
 class Favorito(Base):
     __tablename__ = "favorito"
+    __table_args__ = (UniqueConstraint("usuario_id", "producto_id", name="uq_favorito_usuario_producto"),)
     id = Column(Integer, primary_key=True, index=True)
-    usuario_id = Column(Integer, ForeignKey("usuario.id"), nullable=False)
-    producto_id = Column(Integer, ForeignKey("producto.id"), nullable=False)
+    usuario_id = Column(Integer, ForeignKey("usuario.id", ondelete="CASCADE"), nullable=False, index=True)
+    producto_id = Column(Integer, ForeignKey("producto.id", ondelete="CASCADE"), nullable=False, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     usuario = relationship("Usuario", back_populates="favoritos")

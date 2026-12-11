@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 .DS_Store
 *.log
+backup_railway/
+*.sql
+uploads_local/

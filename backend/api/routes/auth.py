@@ -22,7 +22,7 @@ def _set_token_cookie(response: Response, token: str):
         value=token,
         httponly=True,
         secure=not settings.DEBUG,
-        samesite="none" if not settings.DEBUG else "lax",
+        samesite="lax",  # frontend y API comparten dominio en Vercel
         max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         path="/",
     )

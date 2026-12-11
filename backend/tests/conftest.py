@@ -1,4 +1,15 @@
+import os
+import tempfile
 import warnings
+
+# Forzar configuración de test ANTES de importar la app: las variables de entorno
+# tienen prioridad sobre el .env, así los tests nunca tocan la base de producción.
+os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["SECRET_KEY"] = "test-secret-key"
+os.environ["DEBUG"] = "true"
+os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="soldarte-test-uploads-")
+os.environ["SUPABASE_URL"] = ""  # nunca subir a Supabase real desde los tests
+os.environ["SUPABASE_SERVICE_KEY"] = ""
 
 from starlette.exceptions import StarletteDeprecationWarning
 

@@ -4,7 +4,7 @@ from backend.core.database import get_db
 from backend.core.deps import get_current_admin
 from backend.models.models import Producto, ImagenProducto, Usuario
 from backend.schemas.schemas import ProductoCreate, ProductoOut, ImagenProductoOut
-from backend.services.file_service import save_upload
+from backend.services.file_service import save_upload, delete_upload
 
 router = APIRouter(prefix="/productos", tags=["Productos"])
 
@@ -46,8 +46,11 @@ def eliminar_producto(producto_id: int, db: Session = Depends(get_db), usuario: 
     producto = db.query(Producto).filter(Producto.id == producto_id).first()
     if not producto:
         raise HTTPException(status_code=404, detail="Producto no encontrado")
+    urls = [img.url for img in producto.imagenes]
     db.delete(producto)
     db.commit()
+    for url in urls:
+        delete_upload(url)
 
 @router.post("/{producto_id}/imagenes", response_model=ImagenProductoOut, status_code=201)
 def subir_imagen_producto(
@@ -88,12 +91,12 @@ def eliminar_imagen_producto(
     ).first()
     if not imagen:
         raise HTTPException(status_code=404, detail="Imagen no encontrada")
+    url_borrada = imagen.url
     db.delete(imagen)
-    restantes = db.query(ImagenProducto).filter(ImagenProducto.producto_id == producto_id).count()
-    if restantes > 0:
-        producto.imagen_url = db.query(ImagenProducto).filter(
-            ImagenProducto.producto_id == producto_id
-        ).order_by(ImagenProducto.orden, ImagenProducto.id).first().url
-    else:
-        producto.imagen_url = None
+    db.flush()  # sin esto, la consulta siguiente aún vería la imagen borrada (autoflush=False)
+    siguiente = db.query(ImagenProducto).filter(
+        ImagenProducto.producto_id == producto_id
+    ).order_by(ImagenProducto.orden, ImagenProducto.id).first()
+    producto.imagen_url = siguiente.url if siguiente else None
     db.commit()
+    delete_upload(url_borrada)

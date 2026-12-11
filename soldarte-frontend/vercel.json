@@ -1,8 +1,0 @@
-{
-  "framework": "angular",
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist/soldarte-frontend/browser",
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
-  ]
-}

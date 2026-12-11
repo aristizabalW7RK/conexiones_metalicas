@@ -42,3 +42,9 @@ def test_decode_token_expired(monkeypatch):
     token = create_access_token({"sub": "1"})
     payload = decode_token(token)
     assert payload is None
+
+
+def test_supabase_url_se_normaliza():
+    from backend.core.config import Settings
+    for url in ["https://abc.supabase.co/rest/v1/", "https://abc.supabase.co/", "https://abc.supabase.co/storage/v1"]:
+        assert Settings(DATABASE_URL="sqlite://", SECRET_KEY="x", SUPABASE_URL=url).SUPABASE_URL == "https://abc.supabase.co"

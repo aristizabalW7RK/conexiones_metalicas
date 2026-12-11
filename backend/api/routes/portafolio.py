@@ -1,12 +1,21 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from backend.core.database import get_db
 from backend.core.deps import get_current_admin
 from backend.models.models import Obra, Categoria, ImagenObra, Usuario
 from backend.schemas.schemas import ObraCreate, ObraOut, CategoriaCreate, CategoriaOut, ImagenObraOut
-from backend.services.file_service import save_upload
+from backend.services.file_service import save_upload, delete_upload
 
 router = APIRouter(prefix="/portafolio", tags=["Portafolio"])
+
+
+def _validar_nombre_categoria(db: Session, nombre: str, excluir_id: int | None = None):
+    query = db.query(Categoria).filter(func.lower(Categoria.nombre) == nombre.strip().lower())
+    if excluir_id is not None:
+        query = query.filter(Categoria.id != excluir_id)
+    if query.first():
+        raise HTTPException(status_code=400, detail="Ya existe una categoría con ese nombre")
 
 # Categorias
 @router.get("/categorias", response_model=list[CategoriaOut])
@@ -15,6 +24,7 @@ def listar_categorias(db: Session = Depends(get_db)):
 
 @router.post("/categorias", response_model=CategoriaOut, status_code=201)
 def crear_categoria(datos: CategoriaCreate, db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_admin)):
+    _validar_nombre_categoria(db, datos.nombre)
     categoria = Categoria(**datos.model_dump())
     db.add(categoria)
     db.commit()
@@ -26,6 +36,7 @@ def actualizar_categoria(categoria_id: int, datos: CategoriaCreate, db: Session 
     categoria = db.query(Categoria).filter(Categoria.id == categoria_id).first()
     if not categoria:
         raise HTTPException(status_code=404, detail="Categoría no encontrada")
+    _validar_nombre_categoria(db, datos.nombre, excluir_id=categoria_id)
     for campo, valor in datos.model_dump().items():
         setattr(categoria, campo, valor)
     db.commit()
@@ -83,8 +94,11 @@ def eliminar_obra(obra_id: int, db: Session = Depends(get_db), usuario: Usuario 
     obra = db.query(Obra).filter(Obra.id == obra_id).first()
     if not obra:
         raise HTTPException(status_code=404, detail="Obra no encontrada")
+    urls = [img.url for img in obra.imagenes]
     db.delete(obra)
     db.commit()
+    for url in urls:
+        delete_upload(url)
 
 @router.post("/obras/{obra_id}/imagenes", response_model=ImagenObraOut, status_code=201)
 def subir_imagen_obra(
@@ -122,5 +136,7 @@ def eliminar_imagen_obra(
     ).first()
     if not imagen:
         raise HTTPException(status_code=404, detail="Imagen no encontrada")
+    url_borrada = imagen.url
     db.delete(imagen)
     db.commit()
+    delete_upload(url_borrada)

@@ -1,5 +1,4 @@
 import { Injectable, inject } from '@angular/core';
-import { map } from 'rxjs';
 import { ApiService } from './api';
 
 export interface Categoria {
@@ -39,15 +38,6 @@ export class PortafolioService {
   obtenerObras(categoriaId?: number) {
     const params: Record<string, string> = {};
     if (categoriaId) params['categoria_id'] = String(categoriaId);
-    return this.api.get<Obra[]>('/api/portafolio/obras', params)
-      .pipe(
-        map(obras => obras.map(obra => ({
-          ...obra,
-          imagenes: obra.imagenes.map(img => ({
-            ...img,
-            url: `${this.api.baseUrl}${img.url}`
-          }))
-        })))
-      );
+    return this.api.get<Obra[]>('/api/portafolio/obras', params);
   }
 }
