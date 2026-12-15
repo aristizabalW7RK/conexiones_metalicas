@@ -14,8 +14,8 @@ from backend.core.config import settings
 logging.basicConfig(level=logging.INFO)
 
 app = FastAPI(
-    title="Soldarte Metal API",
-    description="Backend para la plataforma web de Soldarte Metal — herrería de obra y artística",
+    title="Conexiones Metálicas API",
+    description="Backend para la plataforma web de Conexiones Metálicas — herrería de obra y artística",
     version="1.1.0",
     docs_url="/api/docs",
     openapi_url="/api/openapi.json",

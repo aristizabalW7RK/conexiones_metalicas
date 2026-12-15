@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy import func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 from backend.core.database import get_db
 from backend.core.deps import get_current_admin
 from backend.models.models import Obra, Categoria, ImagenObra, Usuario
@@ -8,6 +8,9 @@ from backend.schemas.schemas import ObraCreate, ObraOut, CategoriaCreate, Catego
 from backend.services.file_service import save_upload, delete_upload
 
 router = APIRouter(prefix="/portafolio", tags=["Portafolio"])
+
+# Carga categoría e imágenes en la misma ida a la base, en vez de una consulta por obra.
+_CON_RELACIONES = (joinedload(Obra.categoria), selectinload(Obra.imagenes))
 
 
 def _validar_nombre_categoria(db: Session, nombre: str, excluir_id: int | None = None):
@@ -56,7 +59,7 @@ def eliminar_categoria(categoria_id: int, db: Session = Depends(get_db), usuario
 # Obras
 @router.get("/obras", response_model=list[ObraOut])
 def listar_obras(categoria_id: int | None = None, destacado: bool | None = None, db: Session = Depends(get_db)):
-    query = db.query(Obra)
+    query = db.query(Obra).options(*_CON_RELACIONES)
     if categoria_id:
         query = query.filter(Obra.categoria_id == categoria_id)
     if destacado is not None:
@@ -65,7 +68,7 @@ def listar_obras(categoria_id: int | None = None, destacado: bool | None = None,
 
 @router.get("/obras/{obra_id}", response_model=ObraOut)
 def obtener_obra(obra_id: int, db: Session = Depends(get_db)):
-    obra = db.query(Obra).filter(Obra.id == obra_id).first()
+    obra = db.query(Obra).options(*_CON_RELACIONES).filter(Obra.id == obra_id).first()
     if not obra:
         raise HTTPException(status_code=404, detail="Obra no encontrada")
     return obra

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from backend.core.database import get_db
 from backend.core.deps import get_current_admin
 from backend.models.models import Producto, ImagenProducto, Usuario
@@ -10,14 +10,14 @@ router = APIRouter(prefix="/productos", tags=["Productos"])
 
 @router.get("", response_model=list[ProductoOut])
 def listar_productos(solo_disponibles: bool = True, db: Session = Depends(get_db)):
-    query = db.query(Producto)
+    query = db.query(Producto).options(selectinload(Producto.imagenes))
     if solo_disponibles:
         query = query.filter(Producto.disponible == True)
     return query.order_by(Producto.nombre).all()
 
 @router.get("/{producto_id}", response_model=ProductoOut)
 def obtener_producto(producto_id: int, db: Session = Depends(get_db)):
-    producto = db.query(Producto).filter(Producto.id == producto_id).first()
+    producto = db.query(Producto).options(selectinload(Producto.imagenes)).filter(Producto.id == producto_id).first()
     if not producto:
         raise HTTPException(status_code=404, detail="Producto no encontrado")
     return producto

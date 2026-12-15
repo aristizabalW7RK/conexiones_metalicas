@@ -6,7 +6,7 @@
       <span></span>
     </button>
     <a class="navbar-brand" routerLink="/">
-      <img [src]="temaService.oscuro() ? 'logos/soldarte_logoV1.png' : 'logos/soldarte_logoV1_oscuro.png'" alt="Soldarte Metal">
+      <img [src]="temaService.oscuro() ? 'logos/logo-tema-oscuro.png' : 'logos/logo-tema-claro.png'" alt="Conexiones Metálicas">
     </a>
   </div>
 
@@ -63,7 +63,7 @@
   <div class="nav-menu" [class.abierto]="menuAbierto()">
     <div class="nav-menu-header">
       <a class="navbar-brand" routerLink="/">
-        <img [src]="temaService.oscuro() ? 'logos/soldarte_logo_menu.png' : 'logos/soldarte_logo_menu_oscuro.png'" alt="Soldarte Metal">
+        <img [src]="temaService.oscuro() ? 'logos/logo-menu-tema-oscuro.png' : 'logos/logo-menu-tema-claro.png'" alt="Conexiones Metálicas">
       </a>
       <button class="cerrar" (click)="toggleMenu()">✖</button>
     </div>

@@ -1,6 +1,6 @@
-# SoldArte Metal
+# Conexiones Metálicas
 
-Plataforma web para **SoldArte Metal** — empresa de herrería de obra y artística ubicada en Armenia, Quindío, Colombia.
+Plataforma web para **Conexiones Metálicas** (antes SoldArte Metal) — empresa de herrería de obra y artística ubicada en Armenia, Quindío, Colombia.
 
 | Capa | Tecnología |
 |------|------------|
