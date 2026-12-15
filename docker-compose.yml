@@ -1,18 +1,17 @@
-version: '3.9'
+# PostgreSQL solo para desarrollo local.
 services:
   db:
     image: postgres:17
-    container_name: soldartemetal-db
-    restart: always
+    container_name: conexiones-db
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: 1234soldarte
-      POSTGRES_DB: soldarte_db
+      POSTGRES_PASSWORD: conexiones_local
+      POSTGRES_DB: conexiones_db
     ports:
-        - "5432:5432"
+      - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
 
 volumes:
-  postgres_data:
-  
+  pgdata:

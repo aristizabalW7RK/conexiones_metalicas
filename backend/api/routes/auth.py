@@ -18,7 +18,7 @@ router = APIRouter(prefix="/auth", tags=["Autenticación"])
 
 def _set_token_cookie(response: Response, token: str):
     response.set_cookie(
-        key="soldarte_token",
+        key=settings.COOKIE_SESION,
         value=token,
         httponly=True,
         secure=not settings.DEBUG,
@@ -68,7 +68,7 @@ def login(datos: LoginSchema, response: Response, db: Session = Depends(get_db),
 
 @router.post("/logout")
 def logout(response: Response):
-    response.delete_cookie("soldarte_token", path="/")
+    response.delete_cookie(settings.COOKIE_SESION, path="/")
     return {"mensaje": "Sesión cerrada"}
 
 

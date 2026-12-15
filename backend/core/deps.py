@@ -2,6 +2,7 @@ from fastapi import HTTPException, Depends, Request
 from sqlalchemy.orm import Session
 
 from backend.core.database import get_db
+from backend.core.config import settings
 from backend.core.security import decode_token
 from backend.models.models import Usuario
 
@@ -14,7 +15,7 @@ def get_current_user(
     if auth and auth.startswith("Bearer "):
         token = auth.removeprefix("Bearer ")
     else:
-        token = request.cookies.get("soldarte_token")
+        token = request.cookies.get(settings.COOKIE_SESION)
     if not token:
         raise HTTPException(status_code=401, detail="No autenticado")
     payload = decode_token(token)

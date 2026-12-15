@@ -29,7 +29,7 @@ python -m backend.services.seed   # admin + categorías + obras de ejemplo
 uvicorn main:app --reload         # API en http://localhost:8000 (docs: /api/docs)
 
 # Frontend (otra terminal)
-cd soldarte-frontend
+cd frontend
 npm install
 npm start                         # http://localhost:4200 — /api se redirige a :8000
 ```
@@ -60,7 +60,7 @@ una vez desde tu equipo apuntando a Supabase (ver Deploy).
 
 ```bash
 python -m pytest backend/tests/ -v          # backend (SQLite en memoria, nunca toca otra base)
-cd soldarte-frontend && npx ng test --watch=false
+cd frontend && npx ng test --watch=false
 ```
 
 El CI además aplica las migraciones en PostgreSQL y ejecuta `alembic check`.

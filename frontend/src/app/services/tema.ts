@@ -4,7 +4,7 @@ import { Injectable, signal } from '@angular/core';
   providedIn: 'root'
 })
 export class TemaService {
-  private readonly STORAGE_KEY = 'soldarte-tema';
+  private readonly STORAGE_KEY = 'tema';
   oscuro = signal(true);
 
   constructor() {

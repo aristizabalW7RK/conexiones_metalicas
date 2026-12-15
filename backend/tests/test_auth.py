@@ -52,7 +52,7 @@ class TestLogin:
         data = response.json()
         assert data["email"] == "login@example.com"
         assert "id" in data
-        assert "soldarte_token" in response.cookies
+        assert "sesion_token" in response.cookies
 
     def test_login_credenciales_invalidas(self, client):
         response = client.post("/api/auth/login", json={

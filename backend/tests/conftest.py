@@ -7,7 +7,7 @@ import warnings
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["SECRET_KEY"] = "test-secret-key"
 os.environ["DEBUG"] = "true"
-os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="soldarte-test-uploads-")
+os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="test-uploads-")
 os.environ["SUPABASE_URL"] = ""  # nunca subir a Supabase real desde los tests
 os.environ["SUPABASE_SERVICE_KEY"] = ""
 
@@ -67,7 +67,7 @@ def client():
 
 
 def _get_token(resp):
-    return resp.cookies.get("soldarte_token")
+    return resp.cookies.get("sesion_token")
 
 
 _TEST_PASSWORD = "TestPass1!"
