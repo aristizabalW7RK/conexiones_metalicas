@@ -17,7 +17,7 @@
   color: var(--acento);
   line-height: 1;
   display: block;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--fuente-titulos);
 }
 
 .no-encontrado-titulo {
@@ -35,7 +35,7 @@
   display: inline-block;
   padding: 0.8rem 2rem;
   background-color: var(--acento);
-  color: #fff;
+  color: var(--sobre-color);
   border-radius: 6px;
   font-size: 0.95rem;
   transition: opacity 0.3s ease;

@@ -1,6 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TemaService } from '../../services/tema';
 
 @Component({
   selector: 'app-footer',
@@ -9,5 +8,4 @@ import { TemaService } from '../../services/tema';
   styleUrl: './footer.css',
 })
 export class Footer {
-  temaService = inject(TemaService);
 }

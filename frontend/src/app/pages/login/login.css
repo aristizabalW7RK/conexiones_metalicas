@@ -20,14 +20,14 @@
 }
 
 .login-badge {
-  color: #e63946;
+  color: var(--azul);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 3px;
 }
 
 .login-titulo {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--fuente-titulos);
   font-size: 2.5rem;
   font-weight: 900;
   line-height: 1.1;
@@ -36,14 +36,14 @@
 }
 
 .login-titulo span {
-  color: #e63946;
+  color: var(--acento);
 }
 
 .login-descripcion {
   color: var(--text-secondary);
   font-size: 0.9rem;
   line-height: 1.6;
-  border-left: 3px solid #e63946;
+  border-left: 3px solid var(--acento);
   padding-left: 1rem;
 }
 
@@ -79,12 +79,12 @@ form {
 }
 
 .form-group input:focus {
-  border-color: #e63946;
+  border-color: var(--acento);
 }
 
 .btn-login {
-  background-color: #e63946;
-  color: #ffffff;
+  background-color: var(--acento-fondo);
+  color: var(--sobre-color);
   padding: 1rem;
   font-size: 0.85rem;
   font-weight: 700;
@@ -95,7 +95,7 @@ form {
 }
 
 .btn-login:hover {
-  background-color: #c1121f;
+  background-color: var(--acento-fondo-hover);
 }
 
 .login-registro {
@@ -106,7 +106,7 @@ form {
 }
 
 .login-registro a {
-  color: #e63946;
+  color: var(--acento);
   font-weight: 600;
 }
 
@@ -115,9 +115,9 @@ form {
 }
 
 .error-mensaje {
-  background-color: #e6394620;
-  border: 1px solid #e63946;
-  color: #e63946;
+  background-color: var(--acento-suave);
+  border: 1px solid var(--acento);
+  color: var(--acento);
   padding: 0.75rem 1rem;
   font-size: 0.85rem;
   border-radius: 4px;

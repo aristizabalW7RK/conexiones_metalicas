@@ -10,7 +10,7 @@
 }
 
 .portafolio-badge {
-  color: #e63946;
+  color: var(--azul);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 3px;
@@ -19,7 +19,7 @@
 }
 
 .portafolio-titulo {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--fuente-titulos);
   font-size: 2.8rem;
   font-weight: 900;
   color: var(--text-primary);
@@ -28,7 +28,7 @@
 }
 
 .portafolio-titulo span {
-  color: #e63946;
+  color: var(--acento);
 }
 
 .portafolio-descripcion {
@@ -62,14 +62,14 @@
 }
 
 .filtro-btn:hover {
-  border-color: #e63946;
-  color: #e63946;
+  border-color: var(--acento);
+  color: var(--acento);
 }
 
 .filtro-btn.activo {
-  background-color: #e63946;
-  color: #ffffff;
-  border-color: #e63946;
+  background-color: var(--acento-fondo);
+  color: var(--sobre-color);
+  border-color: var(--acento);
 }
 
 .obras-grid {
@@ -90,7 +90,7 @@
 
 .obra-card:hover {
   transform: translateY(-4px);
-  border-color: #e63946;
+  border-color: var(--acento);
 }
 
 .obra-imagen-wrapper {
@@ -124,14 +124,14 @@
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
-  color: #e63946;
+  color: var(--acento);
 }
 
 .obra-titulo {
   font-size: 1.1rem;
   font-weight: 700;
   color: var(--text-primary);
-  font-family: 'Playfair Display', serif;
+  font-family: var(--fuente-titulos);
 }
 
 .obra-descripcion {
@@ -167,7 +167,7 @@
   margin-top: 1rem;
   padding: 0.6rem 1.5rem;
   background-color: var(--acento);
-  color: #fff;
+  color: var(--sobre-color);
   border: none;
   border-radius: 4px;
   font-size: 0.85rem;
@@ -238,7 +238,7 @@
   bottom: 0.5rem;
   right: 0.5rem;
   background: rgba(0, 0, 0, 0.7);
-  color: white;
+  color: var(--sobre-color);
   font-size: 0.75rem;
   padding: 0.2rem 0.5rem;
   border-radius: 4px;
@@ -269,7 +269,7 @@
   right: 1.5rem;
   background: none;
   border: none;
-  color: white;
+  color: var(--sobre-color);
   font-size: 2.5rem;
   cursor: pointer;
   z-index: 10000;
@@ -285,7 +285,7 @@
   transform: translateY(-50%);
   background: rgba(255, 255, 255, 0.1);
   border: none;
-  color: white;
+  color: var(--sobre-color);
   font-size: 3rem;
   padding: 0.5rem 1rem;
   cursor: pointer;
@@ -304,7 +304,7 @@
   bottom: 1.5rem;
   left: 50%;
   transform: translateX(-50%);
-  color: white;
+  color: var(--sobre-color);
   font-size: 0.9rem;
   opacity: 0.7;
 }

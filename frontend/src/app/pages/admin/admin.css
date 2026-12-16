@@ -34,7 +34,7 @@
 }
 
 .admin-card:hover {
-  border-color: #e63946;
+  border-color: var(--acento);
   transform: translateY(-2px);
 }
 

@@ -1,5 +1,5 @@
 .inicio {
-  padding-top: 10px;
+  padding-top: 60px; /* alto de la navbar fija */
 }
 
 .hero {
@@ -9,7 +9,7 @@
   justify-content: flex-start;
   min-height: 10vh;
   text-align: center;
-  padding: 2rem;
+  padding: 3rem 2rem 2.5rem;
   background-color: var(--bg-primary);
 }
 
@@ -20,13 +20,27 @@
 }
 
 .hero-eslogan {
-  margin-top: -5.5rem;
-  font-size: 1.3rem;
+  font-family: var(--fuente-titulos);
+  font-size: 1.5rem;
+  font-weight: 700;
   color: var(--text-secondary);
-  margin-bottom: 2rem;
-  letter-spacing: 2px;
+  letter-spacing: 4px;
   text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
+
+/* Líneas a los lados del eslogan: azul a la izquierda, rojo a la derecha, como el logo */
+.hero-eslogan::before,
+.hero-eslogan::after {
+  content: '';
+  width: 48px;
+  height: 3px;
+  border-radius: 2px;
+}
+.hero-eslogan::before { background: var(--azul); }
+.hero-eslogan::after { background: var(--acento); }
 
 .sobre-nosotros {
   padding: 5rem 2rem;
@@ -94,7 +108,7 @@
 }
 
 .servicio-card:hover {
-  border-color: #e63946;
+  border-color: var(--acento);
 }
 
 .servicio-card h3 {
@@ -144,40 +158,43 @@
 
 .btn-primario {
   display: block;
-  background-color: var(--bg-card);
-  color: var(--text-primary);
-  padding: 1.5rem 2rem;
+  background-color: var(--acento-fondo);
+  color: var(--sobre-color);
+  padding: 1.2rem 2rem;
   font-size: 1rem;
-  font-weight: 600;
-  border: 1px solid var(--border-color);
+  font-weight: 700;
+  text-align: center;
+  border: 2px solid var(--acento-fondo);
   border-radius: 4px;
-  transition: border-color 0.3s ease, transform 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
   width: 100%;
 }
 
 .btn-primario:hover {
   transform: translateY(-2px);
-  border-color: #e63946;
-  color: #e63946;
+  background-color: var(--acento-fondo-hover);
+  border-color: var(--acento-fondo-hover);
 }
 
 .btn-secundario {
   display: block;
-  background-color: var(--bg-card);
-  color: var(--text-primary);
-  padding: 1.5rem 2rem;
+  background-color: transparent;
+  color: var(--azul);
+  padding: 1.2rem 2rem;
   font-size: 1rem;
-  font-weight: 600;
-  border: 1px solid var(--border-color);
+  font-weight: 700;
+  text-align: center;
+  border: 2px solid var(--azul);
   border-radius: 4px;
-  transition: border-color 0.3s ease, transform 0.3s ease;
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
   width: 100%;
 }
 
 .btn-secundario:hover {
   transform: translateY(-2px);
-  border-color: #e63946;
-  color: #e63946;
+  background-color: var(--azul-fondo);
+  border-color: var(--azul-fondo);
+  color: var(--sobre-color);
 }
 
 @media (max-width: 768px) {
@@ -186,7 +203,6 @@
   }
 
   .hero-eslogan {
-    margin-top: -3rem;
     font-size: 1.1rem;
   }
 
@@ -216,7 +232,6 @@
   }
 
   .hero-eslogan {
-    margin-top: -2rem;
     font-size: 1rem;
   }
 

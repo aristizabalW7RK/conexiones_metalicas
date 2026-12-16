@@ -18,7 +18,7 @@
 }
 
 .registro-badge {
-  color: #e63946;
+  color: var(--azul);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 3px;
@@ -33,7 +33,7 @@
 }
 
 .registro-titulo span {
-  color: #e63946;
+  color: var(--acento);
 }
 
 .registro-descripcion {
@@ -49,7 +49,7 @@
   gap: 1rem;
   background-color: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-left: 3px solid #e63946;
+  border-left: 3px solid var(--acento);
   padding: 1rem 1.5rem;
   border-radius: 4px;
 }
@@ -79,7 +79,7 @@
 
 .registro-titulo,
 .registro-derecha h2 {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--fuente-titulos);
 }
 
 form {
@@ -114,12 +114,12 @@ form {
 }
 
 .form-group input:focus {
-  border-color: #e63946;
+  border-color: var(--acento);
 }
 
 .btn-registro {
-  background-color: #e63946;
-  color: #ffffff;
+  background-color: var(--acento-fondo);
+  color: var(--sobre-color);
   padding: 1rem;
   font-size: 0.85rem;
   font-weight: 700;
@@ -131,7 +131,7 @@ form {
 }
 
 .btn-registro:hover {
-  background-color: #c1121f;
+  background-color: var(--acento-fondo-hover);
 }
 
 .registro-login {
@@ -141,7 +141,7 @@ form {
 }
 
 .registro-login a {
-  color: #e63946;
+  color: var(--acento);
   font-weight: 600;
 }
 
@@ -150,18 +150,18 @@ form {
 }
 
 .error-mensaje {
-  background-color: #e6394620;
-  border: 1px solid #e63946;
-  color: #e63946;
+  background-color: var(--acento-suave);
+  border: 1px solid var(--acento);
+  color: var(--acento);
   padding: 0.75rem 1rem;
   font-size: 0.85rem;
   border-radius: 4px;
 }
 
 .exito-mensaje {
-  background-color: #2ecc7120;
-  border: 1px solid #2ecc71;
-  color: #2ecc71;
+  background-color: var(--exito-suave);
+  border: 1px solid var(--exito);
+  color: var(--exito);
   padding: 0.75rem 1rem;
   font-size: 0.85rem;
   border-radius: 4px;
@@ -182,7 +182,7 @@ form {
 }
 
 .input-phone:focus-within {
-  border-color: #e63946;
+  border-color: var(--acento);
 }
 
 .phone-prefix {
@@ -211,8 +211,8 @@ form {
   font-weight: 700;
 }
 
-.phone-status.valido { color: #2ecc71; }
-.phone-status.invalido { color: #e63946; }
+.phone-status.valido { color: var(--exito); }
+.phone-status.invalido { color: var(--acento); }
 
 .pw-requisitos {
   list-style: none;
@@ -234,7 +234,7 @@ form {
 }
 
 .pw-requisitos li.cumplido {
-  color: #2ecc71;
+  color: var(--exito);
 }
 
 .pw-requisitos li.cumplido::before {
@@ -242,7 +242,7 @@ form {
 }
 
 .pw-requisitos li.incumplido {
-  color: #e63946;
+  color: var(--acento);
 }
 
 @media (max-width: 900px) {

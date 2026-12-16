@@ -4,32 +4,99 @@
   box-sizing: border-box;
 }
 
+/*
+ * Paleta de Conexiones Metálicas, tomada del logo:
+ *   azul marino de fondo #141a26 · azul #2f649c · rojo #b71a1e · gris #bfbfc1
+ *
+ * Los colores exactos del logo se usan como fondo de botones (con texto blanco).
+ * En el tema oscuro, para textos y enlaces se usan versiones más claras del mismo
+ * azul y rojo, porque los originales no se leen sobre el azul marino.
+ * Todas las páginas deben usar estas variables, nunca colores escritos a mano.
+ */
+
+body.oscuro {
+  --bg-primary: #141a26;
+  --bg-secondary: #10151f;
+  --bg-card: #1c2433;
+  --text-primary: #e8eaef;
+  --text-secondary: #a9b1c1;
+  --border-color: #2a3446;
+  --navbar-bg: #10151f;
+
+  --acento: #ff5a5f;                 /* rojo para textos, bordes, iconos */
+  --acento-fondo: #b71a1e;           /* rojo del logo: fondo de botones */
+  --acento-fondo-hover: #d12227;
+  --acento-suave: rgba(255, 90, 95, 0.12);
+
+  --azul: #5b8fd0;                   /* azul para textos y enlaces */
+  --azul-fondo: #2f649c;             /* azul del logo: fondo de botones */
+  --azul-fondo-hover: #3a76b6;
+  --azul-suave: rgba(91, 143, 208, 0.14);
+
+  --sobre-color: #ffffff;            /* texto encima de botones rojo/azul */
+
+  --exito: #3ecf7a;
+  --exito-suave: rgba(62, 207, 122, 0.12);
+  --error-texto: #ff8a8d;
+  --error-suave: rgba(255, 90, 95, 0.12);
+  --aviso: #f4a261;
+  --neutro: #8a93a3;
+
+  --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+body.claro {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f3f5f8;
+  --bg-card: #ffffff;
+  --text-primary: #141a26;
+  --text-secondary: #525c6e;
+  --border-color: #dfe3ea;
+  --navbar-bg: #ffffff;
+
+  --acento: #b71a1e;
+  --acento-fondo: #b71a1e;
+  --acento-fondo-hover: #96151a;
+  --acento-suave: rgba(183, 26, 30, 0.08);
+
+  --azul: #2f649c;
+  --azul-fondo: #2f649c;
+  --azul-fondo-hover: #254f7c;
+  --azul-suave: rgba(47, 100, 156, 0.08);
+
+  --sobre-color: #ffffff;
+
+  --exito: #1e8a4c;
+  --exito-suave: rgba(30, 138, 76, 0.1);
+  --error-texto: #9b1418;
+  --error-suave: rgba(183, 26, 30, 0.08);
+  --aviso: #c46a12;
+  --neutro: #6b7485;
+
+  --sombra: 0 8px 24px rgba(20, 26, 38, 0.12);
+}
+
+:root {
+  /* Tipografías: Barlow Condensed (títulos) recuerda las letras del logo. */
+  --fuente-texto: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fuente-titulos: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+
 body {
+  font-family: var(--fuente-texto);
+  line-height: 1.5;
   background-color: var(--bg-primary);
   color: var(--text-primary);
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-body.oscuro {
-  --bg-primary: #0a0a0a;
-  --bg-secondary: #111111;
-  --bg-card: #111111;
-  --text-primary: #ffffff;
-  --text-secondary: #aaaaaa;
-  --border-color: #222222;
-  --navbar-bg: #0a0a0a;
-  --acento: #e63946;
+h1, h2, h3 {
+  font-family: var(--fuente-titulos);
+  letter-spacing: 0.01em;
 }
 
-body.claro {
-  --bg-primary: #f0f0f0;
-  --bg-secondary: #ffffff;
-  --bg-card: #ffffff;
-  --text-primary: #1a1a1a;
-  --text-secondary: #555555;
-  --border-color: #e0e0e0;
-  --navbar-bg: #ffffff;
-  --acento: #e63946;
+button, input, select, textarea {
+  font-family: inherit;
 }
 
 a {
@@ -39,4 +106,9 @@ a {
 
 ul {
   list-style: none;
+}
+
+::selection {
+  background: var(--acento-fondo);
+  color: var(--sobre-color);
 }

@@ -14,7 +14,7 @@
 }
 
 .footer-logo {
-  height: 60px;
+  height: 48px;
   width: auto;
   margin-bottom: 1rem;
 }
@@ -47,7 +47,7 @@
 }
 
 .footer-links a:hover {
-  color: #e63946;
+  color: var(--acento);
 }
 
 .footer-social-icons {
@@ -66,7 +66,7 @@
 }
 
 .footer-social-icons a:hover {
-  color: #e63946;
+  color: var(--acento);
 }
 
 .footer-bottom {

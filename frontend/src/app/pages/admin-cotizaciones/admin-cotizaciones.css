@@ -26,7 +26,7 @@
   transition: border-color 0.3s;
 }
 
-.btn-volver:hover { border-color: #e63946; }
+.btn-volver:hover { border-color: var(--acento); }
 
 .cargando, .vacio {
   text-align: center;
@@ -35,7 +35,7 @@
 }
 
 .error-mensaje {
-  background: #f8d7da; color: #721c24; padding: 0.7rem;
+  background: var(--error-suave); color: var(--error-texto); padding: 0.7rem;
   border-radius: 6px; margin-bottom: 1rem;
 }
 
@@ -50,13 +50,13 @@
   border: 1px solid var(--border-color);
   border-radius: 12px;
   padding: 1.2rem;
-  border-left: 4px solid #ccc;
+  border-left: 4px solid var(--border-color);
 }
 
-.cotizacion-card.estado-nueva { border-left-color: #457b9d; }
-.cotizacion-card.estado-en_revision { border-left-color: #f4a261; }
-.cotizacion-card.estado-respondida { border-left-color: #2a9d8f; }
-.cotizacion-card.estado-cerrada { border-left-color: #6c757d; }
+.cotizacion-card.estado-nueva { border-left-color: var(--azul); }
+.cotizacion-card.estado-en_revision { border-left-color: var(--aviso); }
+.cotizacion-card.estado-respondida { border-left-color: var(--exito); }
+.cotizacion-card.estado-cerrada { border-left-color: var(--neutro); }
 
 .card-header {
   display: flex;

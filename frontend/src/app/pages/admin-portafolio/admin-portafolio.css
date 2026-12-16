@@ -27,7 +27,7 @@
 }
 
 .btn-volver:hover {
-  border-color: #e63946;
+  border-color: var(--acento);
 }
 
 .admin-grid {
@@ -113,8 +113,8 @@
 .btn-crear {
   width: 100%;
   padding: 0.7rem;
-  background: #e63946;
-  color: white;
+  background: var(--acento-fondo);
+  color: var(--sobre-color);
   border: none;
   border-radius: 8px;
   font-size: 1rem;
@@ -138,16 +138,16 @@
   border-color: var(--text-primary);
 }
 
-.btn-crear:hover { background: #c1121f; }
+.btn-crear:hover { background: var(--acento-fondo-hover); }
 .btn-crear:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .error-mensaje {
-  background: #f8d7da; color: #721c24; padding: 0.7rem;
+  background: var(--error-suave); color: var(--error-texto); padding: 0.7rem;
   border-radius: 6px; margin-bottom: 1rem; font-size: 0.9rem;
 }
 
 .exito-mensaje {
-  background: #d4edda; color: #155724; padding: 0.7rem;
+  background: var(--exito-suave); color: var(--exito); padding: 0.7rem;
   border-radius: 6px; margin-bottom: 1rem; font-size: 0.9rem;
 }
 
@@ -198,13 +198,13 @@
 }
 
 .chip-btn.editar:hover {
-  color: #457b9d;
-  background: #457b9d20;
+  color: var(--azul);
+  background: var(--azul-suave);
 }
 
 .chip-btn.eliminar:hover {
-  color: #e63946;
-  background: #e6394620;
+  color: var(--acento);
+  background: var(--acento-suave);
 }
 
 .obras-lista {
@@ -241,18 +241,18 @@
 }
 
 .btn-editar:hover {
-  color: #457b9d;
-  border-color: #457b9d;
+  color: var(--azul);
+  border-color: var(--azul);
 }
 
 .btn-eliminar:hover {
-  color: #e63946;
-  border-color: #e63946;
+  color: var(--acento);
+  border-color: var(--acento);
 }
 
 .obra-card.editando {
-  border-color: #457b9d;
-  background: #457b9d10;
+  border-color: var(--azul);
+  background: var(--azul-suave);
 }
 .obra-card h4 { margin: 0; font-size: 1rem; }
 
@@ -284,8 +284,8 @@
   right: -6px;
   width: 18px;
   height: 18px;
-  background: #e63946;
-  color: white;
+  background: var(--acento-fondo);
+  color: var(--sobre-color);
   border: none;
   border-radius: 50%;
   font-size: 0.65rem;
@@ -306,8 +306,8 @@
 
 .cat-badge {
   font-size: 0.8rem;
-  background: #457b9d;
-  color: white;
+  background: var(--azul-fondo);
+  color: var(--sobre-color);
   padding: 0.2rem 0.6rem;
   border-radius: 12px;
   width: fit-content;
@@ -315,8 +315,8 @@
 
 .destacado-badge {
   font-size: 0.8rem;
-  background: #e63946;
-  color: white;
+  background: var(--acento-fondo);
+  color: var(--sobre-color);
   padding: 0.2rem 0.6rem;
   border-radius: 12px;
   width: fit-content;
@@ -358,15 +358,15 @@
 
 .btn-subir {
   padding: 0.5rem 1rem;
-  background: #457b9d;
-  color: white;
+  background: var(--azul-fondo);
+  color: var(--sobre-color);
   border: none;
   border-radius: 6px;
   cursor: pointer;
   transition: background 0.3s;
 }
 
-.btn-subir:hover { background: #1d3557; }
+.btn-subir:hover { background: var(--azul-fondo-hover); }
 .btn-subir:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .lightbox-overlay {
@@ -393,7 +393,7 @@
   right: 1.5rem;
   background: none;
   border: none;
-  color: white;
+  color: var(--sobre-color);
   font-size: 2rem;
   cursor: pointer;
   z-index: 10000;

@@ -14,10 +14,14 @@
   border-bottom: 1px solid var(--border-color);
 }
 
+.navbar-brand {
+  display: flex;
+  align-items: center;
+}
+
 .navbar-brand img {
-  position: fixed;
-  top: -13px;
-  height: 90px;
+  display: block;
+  height: 40px;
   width: auto;
 }
 
@@ -27,8 +31,7 @@
   }
 
   .navbar-brand img {
-    height: 70px;
-    top: -8px;
+    height: 30px;
   }
 
   .navbar-left {
@@ -51,7 +54,7 @@
   display: block;
   width: 25px;
   height: 4px;
-  background-color: #d00000;
+  background-color: var(--acento-fondo-hover);
   transition: all 0.4s ease;
 }
 
@@ -77,11 +80,11 @@
 }
 
 .nav-menu img {
-  position: relative;
-  top: -20px;
-  width: 200px;
+  display: block;
+  width: 220px;
+  max-width: 100%;
   height: auto;
-  left: -50px;
+  margin: 0.5rem 0 1.5rem;
 }
 
 .nav-menu.abierto {
@@ -102,7 +105,7 @@
 
 .nav-menu a:hover,
 .nav-menu a.active {
-  color: #e63946;
+  color: var(--azul);
 }
 
 .cerrar {
@@ -121,7 +124,7 @@
 }
 
 .cerrar:hover {
-  color: #e63946;
+  color: var(--acento);
 }
 
 .overlay {
@@ -163,7 +166,7 @@
 
 .navbar-links a:hover,
 .navbar-links a.active {
-  color: #e63946;
+  color: var(--azul);
 }
 
 .navbar-left {
@@ -202,7 +205,7 @@
 }
 
 .nav-social a:hover {
-  color: #e63946;
+  color: var(--azul);
 }
 
 .nav-social-movil {
@@ -235,7 +238,7 @@
 }
 
 .nav-social-icons a:hover {
-  color: #e63946;
+  color: var(--azul);
 }
 
 .btn-tema {
@@ -272,7 +275,7 @@
 }
 
 .btn-usuario:hover {
-  border-color: #e63946;
+  border-color: var(--azul);
 }
 
 .flecha {
@@ -307,5 +310,5 @@
 
 .dropdown-menu a:hover {
   background: var(--border-color);
-  color: #e63946;
+  color: var(--azul);
 }

@@ -10,7 +10,7 @@
 }
 
 .productos-badge {
-  color: #e63946;
+  color: var(--azul);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 3px;
@@ -21,12 +21,12 @@
   font-weight: 900;
   text-transform: uppercase;
   color: var(--text-primary);
-  font-family: 'Playfair Display', serif;
+  font-family: var(--fuente-titulos);
   margin: 0.5rem 0;
 }
 
 .productos-titulo span {
-  color: #e63946;
+  color: var(--acento);
 }
 
 .productos-descripcion {
@@ -58,9 +58,9 @@
 }
 
 .filtro-btn.activo {
-  background-color: #e63946;
-  color: #ffffff;
-  border-color: #e63946;
+  background-color: var(--acento-fondo);
+  color: var(--sobre-color);
+  border-color: var(--acento);
 }
 
 .productos-cargando,
@@ -161,21 +161,21 @@
 .producto-precio {
   font-size: 1.3rem;
   font-weight: 800;
-  color: #e63946;
+  color: var(--acento);
 }
 
 .producto-stock {
   font-size: 0.75rem;
   font-weight: 600;
-  color: #2ecc71;
+  color: var(--exito);
   padding: 0.25rem 0.75rem;
-  background-color: #2ecc7120;
+  background-color: var(--exito-suave);
   border-radius: 4px;
 }
 
 .producto-stock.sin-stock {
-  color: #e63946;
-  background-color: #e6394620;
+  color: var(--acento);
+  background-color: var(--acento-suave);
 }
 
 @media (max-width: 768px) {

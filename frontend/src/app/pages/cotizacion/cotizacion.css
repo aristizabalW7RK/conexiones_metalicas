@@ -19,7 +19,7 @@
 }
 
 .cotizacion-badge {
-  color: #e63946;
+  color: var(--azul);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 3px;
@@ -31,11 +31,11 @@
   line-height: 1.1;
   text-transform: uppercase;
   color: var(--text-primary);
-  font-family: 'Playfair Display', serif;
+  font-family: var(--fuente-titulos);
 }
 
 .cotizacion-titulo span {
-  color: #e63946;
+  color: var(--acento);
 }
 
 .cotizacion-descripcion {
@@ -82,7 +82,7 @@ form {
 .form-group input:focus,
 .form-group select:focus,
 .form-group textarea:focus {
-  border-color: #e63946;
+  border-color: var(--acento);
 }
 
 .form-group textarea {
@@ -96,8 +96,8 @@ form {
 }
 
 .btn-cotizacion {
-  background-color: #e63946;
-  color: #ffffff;
+  background-color: var(--acento-fondo);
+  color: var(--sobre-color);
   padding: 1rem;
   font-size: 0.85rem;
   font-weight: 700;
@@ -109,7 +109,7 @@ form {
 }
 
 .btn-cotizacion:hover {
-  background-color: #c1121f;
+  background-color: var(--acento-fondo-hover);
 }
 
 .cotizacion-texto-der {
@@ -135,12 +135,12 @@ form {
   font-weight: 900;
   line-height: 1.1;
   color: var(--text-primary);
-  font-family: 'Playfair Display', serif;
+  font-family: var(--fuente-titulos);
   text-transform: uppercase;
 }
 
 .cotizacion-texto-der h2 span {
-  color: #e63946;
+  color: var(--acento);
 }
 
 .cotizacion-texto-der p {
@@ -161,18 +161,18 @@ form {
 }
 
 .error-mensaje {
-  background-color: #e6394620;
-  border: 1px solid #e63946;
-  color: #e63946;
+  background-color: var(--acento-suave);
+  border: 1px solid var(--acento);
+  color: var(--acento);
   padding: 0.75rem 1rem;
   font-size: 0.85rem;
   border-radius: 4px;
 }
 
 .exito-mensaje {
-  background-color: #2ecc7120;
-  border: 1px solid #2ecc71;
-  color: #2ecc71;
+  background-color: var(--exito-suave);
+  border: 1px solid var(--exito);
+  color: var(--exito);
   padding: 0.75rem 1rem;
   font-size: 0.85rem;
   border-radius: 4px;
@@ -188,7 +188,7 @@ form {
 }
 
 .input-phone:focus-within {
-  border-color: #e63946;
+  border-color: var(--acento);
 }
 
 .phone-prefix {
@@ -217,8 +217,8 @@ form {
   font-weight: 700;
 }
 
-.phone-status.valido { color: #2ecc71; }
-.phone-status.invalido { color: #e63946; }
+.phone-status.valido { color: var(--exito); }
+.phone-status.invalido { color: var(--acento); }
 
 .btn-cotizacion:disabled {
   opacity: 0.6;

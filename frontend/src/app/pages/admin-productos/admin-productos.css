@@ -27,7 +27,7 @@
 }
 
 .btn-volver:hover {
-  border-color: #e63946;
+  border-color: var(--acento);
 }
 
 .admin-grid {
@@ -113,8 +113,8 @@
 .btn-crear {
   width: 100%;
   padding: 0.7rem;
-  background: #e63946;
-  color: white;
+  background: var(--acento-fondo);
+  color: var(--sobre-color);
   border: none;
   border-radius: 8px;
   font-size: 1rem;
@@ -139,7 +139,7 @@
 }
 
 .btn-crear:hover {
-  background: #c1121f;
+  background: var(--acento-fondo-hover);
 }
 
 .btn-crear:disabled {
@@ -148,8 +148,8 @@
 }
 
 .error-mensaje {
-  background: #f8d7da;
-  color: #721c24;
+  background: var(--error-suave);
+  color: var(--error-texto);
   padding: 0.7rem;
   border-radius: 6px;
   margin-bottom: 1rem;
@@ -157,8 +157,8 @@
 }
 
 .exito-mensaje {
-  background: #d4edda;
-  color: #155724;
+  background: var(--exito-suave);
+  color: var(--exito);
   padding: 0.7rem;
   border-radius: 6px;
   margin-bottom: 1rem;
@@ -183,8 +183,8 @@
 
 .btn-subir {
   padding: 0.5rem 1rem;
-  background: #457b9d;
-  color: white;
+  background: var(--azul-fondo);
+  color: var(--sobre-color);
   border: none;
   border-radius: 6px;
   cursor: pointer;
@@ -192,7 +192,7 @@
 }
 
 .btn-subir:hover {
-  background: #1d3557;
+  background: var(--azul-fondo-hover);
 }
 
 .productos-lista {
@@ -233,11 +233,11 @@
 
 .producto-info .precio {
   font-weight: 600;
-  color: #e63946;
+  color: var(--acento);
 }
 
 .producto-info .stock.agotado {
-  color: #e63946;
+  color: var(--acento);
 }
 
 .producto-item-acciones {
@@ -259,18 +259,18 @@
 }
 
 .btn-editar:hover {
-  color: #457b9d;
-  border-color: #457b9d;
+  color: var(--azul);
+  border-color: var(--azul);
 }
 
 .btn-eliminar:hover {
-  color: #e63946;
-  border-color: #e63946;
+  color: var(--acento);
+  border-color: var(--acento);
 }
 
 .producto-item.editando {
-  border-color: #457b9d;
-  background: #457b9d10;
+  border-color: var(--azul);
+  background: var(--azul-suave);
 }
 
 .producto-imagenes {
@@ -297,8 +297,8 @@
   right: -6px;
   width: 18px;
   height: 18px;
-  background: #e63946;
-  color: white;
+  background: var(--acento-fondo);
+  color: var(--sobre-color);
   border: none;
   border-radius: 50%;
   font-size: 0.65rem;

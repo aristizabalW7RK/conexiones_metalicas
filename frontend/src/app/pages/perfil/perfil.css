@@ -46,7 +46,7 @@
 }
 
 .valor.rol {
-  color: #e63946;
+  color: var(--acento);
   font-weight: 600;
 }
 
@@ -62,7 +62,7 @@
 }
 
 .btn-volver:hover {
-  border-color: #e63946;
+  border-color: var(--acento);
 }
 
 @media (max-width: 480px) {
