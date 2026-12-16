@@ -113,21 +113,18 @@ class TestProductoCreate:
 class TestCotizacionCreate:
     def test_valid(self):
         data = CotizacionCreate(
-            nombre_cliente="Carlos",
             telefono="3001234567",
-            email="carlos@example.com",
-            tipo_trabajo="Baranda",
-            descripcion="Baranda para balcón",
+            tipo_trabajo="Barandas",
+            descripcion="Baranda para balcón de 3 metros",
         )
-        assert data.usuario_id is None
+        assert data.telefono == "+573001234567"
+        assert data.direccion is None
 
-    def test_with_usuario(self):
+    def test_campos_de_identidad_se_ignoran(self):
+        # nombre, email y usuario los pone el servidor a partir de la sesión
         data = CotizacionCreate(
-            nombre_cliente="Carlos",
-            telefono="3001234567",
-            email="carlos@example.com",
-            tipo_trabajo="Baranda",
-            descripcion="Baranda para balcón",
-            usuario_id=5,
+            telefono="3001234567", tipo_trabajo="Barandas", descripcion="Baranda para balcón",
+            usuario_id=5, email="otro@x.com", nombre_cliente="Otro",
         )
-        assert data.usuario_id == 5
+        assert not hasattr(data, "usuario_id")
+        assert "email" not in data.model_dump()

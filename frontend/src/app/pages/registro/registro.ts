@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth';
 
@@ -20,7 +20,6 @@ function formatearTelefono(digitos: string): string {
 })
 export class Registro {
   private authService = inject(AuthService);
-  private router = inject(Router);
 
   nombre = signal('');
   email = signal('');
@@ -31,7 +30,9 @@ export class Registro {
   password = signal('');
   error = signal('');
   cargando = signal(false);
-  exitoso = signal(false);
+  correoEnviadoA = signal('');
+  reenviando = signal(false);
+  reenvioMensaje = signal('');
 
   pwLargo = computed(() => this.password().length >= 8);
   pwMayuscula = computed(() => /[A-Z]/.test(this.password()));
@@ -81,13 +82,28 @@ export class Registro {
       fecha_nacimiento: this.fechaNacimiento() || undefined,
     };
     this.authService.registro(datos).subscribe({
-      next: () => {
-        this.exitoso.set(true);
-        setTimeout(() => this.router.navigate(['/login']), 2000);
+      next: usuario => {
+        this.correoEnviadoA.set(usuario.email);
+        this.cargando.set(false);
       },
       error: err => {
         this.error.set(err.error?.detail || 'Error al crear la cuenta');
         this.cargando.set(false);
+      },
+    });
+  }
+
+  reenviarCorreo() {
+    this.reenviando.set(true);
+    this.reenvioMensaje.set('');
+    this.authService.reenviarVerificacion(this.correoEnviadoA()).subscribe({
+      next: res => {
+        this.reenvioMensaje.set(res.mensaje);
+        this.reenviando.set(false);
+      },
+      error: err => {
+        this.reenvioMensaje.set(err.error?.detail || 'No se pudo reenviar. Intenta en unos minutos.');
+        this.reenviando.set(false);
       },
     });
   }

@@ -264,3 +264,73 @@ form {
     font-size: 0.9rem;
   }
 }
+/* --- Cuenta requerida / datos de la cuenta --- */
+.cotizacion-cargando {
+  color: var(--text-secondary);
+  padding: 2rem 0;
+}
+
+.cotizacion-requiere-cuenta {
+  background: var(--azul-suave);
+  border-left: 4px solid var(--azul);
+  border-radius: 4px;
+  padding: 1.75rem;
+}
+
+.cotizacion-requiere-cuenta h2 {
+  font-size: 1.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.cotizacion-requiere-cuenta p {
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+}
+
+.cotizacion-acciones {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.cotizacion-acciones a {
+  display: inline-block;
+  text-align: center;
+  padding: 0.9rem 1.5rem;
+  margin-top: 0;
+  border-radius: 4px;
+}
+
+.btn-secundario {
+  border: 2px solid var(--azul);
+  color: var(--azul);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.btn-secundario:hover {
+  background-color: var(--azul-fondo);
+  border-color: var(--azul-fondo);
+  color: var(--sobre-color);
+}
+
+.cotizacion-cuenta {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  padding: 0.75rem 1rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
+
+.cotizacion-cuenta strong {
+  color: var(--text-primary);
+}
+
+.contador {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}

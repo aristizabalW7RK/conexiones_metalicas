@@ -11,6 +11,7 @@ import { AdminProductos } from './pages/admin-productos/admin-productos';
 import { AdminPortafolio } from './pages/admin-portafolio/admin-portafolio';
 import { AdminCotizaciones } from './pages/admin-cotizaciones/admin-cotizaciones';
 import { NoEncontrado } from './pages/no-encontrado/no-encontrado';
+import { VerificarEmail } from './pages/verificar-email/verificar-email';
 import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
 
@@ -21,6 +22,7 @@ export const routes: Routes = [
   { path: 'cotizacion', component: Cotizacion },
   { path: 'login', component: Login },
   { path: 'registro', component: Registro },
+  { path: 'verificar-email', component: VerificarEmail },
   { path: 'perfil', component: Perfil, canActivate: [authGuard] },
   { path: 'admin', component: Admin, canActivate: [adminGuard] },
   { path: 'admin/productos', component: AdminProductos, canActivate: [adminGuard] },

@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, Boolean, Date, DateTime, Numeric, ForeignKey, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql import func
+from sqlalchemy.sql import false, func
 from backend.core.database import Base
 
 class Usuario(Base):
@@ -12,6 +12,8 @@ class Usuario(Base):
     password_hash = Column(String(255), nullable=False)
     fecha_nacimiento = Column(Date, nullable=True)
     es_admin = Column(Boolean, default=False)
+    email_verificado = Column(Boolean, nullable=False, default=False, server_default=false())
+    email_verificado_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     cotizaciones = relationship("Cotizacion", back_populates="usuario", passive_deletes=True)

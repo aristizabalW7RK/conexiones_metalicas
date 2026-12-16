@@ -24,6 +24,23 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = "uploads_local"
     MAX_UPLOAD_MB: int = 8
 
+    # Correo (confirmación de cuentas). Cualquier servidor SMTP: Gmail con
+    # "contraseña de aplicación", Brevo, etc. Sin SMTP_HOST los correos no se envían
+    # y el enlace se escribe en el log de la API (útil en desarrollo).
+    SMTP_HOST: Optional[str] = None
+    SMTP_PORT: int = 587
+    SMTP_USER: Optional[str] = None
+    SMTP_PASSWORD: Optional[str] = None
+    EMAIL_FROM: Optional[str] = None  # ej: "Conexiones Metálicas <correo@gmail.com>"
+    EMAIL_TOKEN_EXPIRE_HOURS: int = 24
+
+    # URL pública de la web, para los enlaces de los correos. En Vercel, si no se
+    # define, se usa el dominio de producción que Vercel informa.
+    FRONTEND_URL: Optional[str] = None
+    VERCEL_PROJECT_PRODUCTION_URL: Optional[str] = None
+
+    MAX_COTIZACIONES_POR_DIA: int = 5
+
     # Solo los usa el seed (python -m backend.services.seed), nunca la API.
     ADMIN_EMAIL: Optional[str] = None
     ADMIN_PASSWORD: Optional[str] = None
@@ -46,6 +63,18 @@ class Settings(BaseSettings):
     @property
     def usa_supabase_storage(self) -> bool:
         return bool(self.SUPABASE_URL and self.SUPABASE_SERVICE_KEY)
+
+    @property
+    def usa_smtp(self) -> bool:
+        return bool(self.SMTP_HOST)
+
+    @property
+    def url_frontend(self) -> str:
+        if self.FRONTEND_URL:
+            return self.FRONTEND_URL.rstrip("/")
+        if self.VERCEL_PROJECT_PRODUCTION_URL:
+            return f"https://{self.VERCEL_PROJECT_PRODUCTION_URL}"
+        return "http://localhost:4200"
 
     @property
     def cors_origins(self) -> list[str]:

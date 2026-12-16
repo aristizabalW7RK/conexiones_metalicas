@@ -1,12 +1,22 @@
 <main class="login">
   <div class="login-card">
     <span class="login-badge">ACCESO SEGURO</span>
-    <h1 class="login-titulo">INICIA <span>SESION</span></h1>
-    <p class="login-descripcion">Si ya estas registrado puedes iniciar sesión.</p>
+    <h1 class="login-titulo">INICIA <span>SESIÓN</span></h1>
+    <p class="login-descripcion">Si ya estás registrado puedes iniciar sesión.</p>
 
     <form (ngSubmit)="iniciarSesion()">
       @if (error()) {
-        <div class="error-mensaje">{{ error() }}</div>
+        <div class="error-mensaje">
+          {{ error() }}
+          @if (correoSinConfirmar()) {
+            <button type="button" class="btn-reenviar" (click)="reenviarCorreo()" [disabled]="reenviando()">
+              {{ reenviando() ? 'Enviando…' : 'Reenviar correo de confirmación' }}
+            </button>
+          }
+        </div>
+      }
+      @if (reenvioMensaje()) {
+        <div class="info-mensaje">{{ reenvioMensaje() }}</div>
       }
       <div class="form-group">
         <label>Correo electrónico</label>

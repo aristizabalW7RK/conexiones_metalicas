@@ -21,3 +21,25 @@ def decode_token(token: str) -> dict | None:
         return jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
     except jwt.InvalidTokenError:
         return None
+
+
+# --- Tokens de confirmación de correo ---
+# Firmados con la misma clave pero con un "proposito" distinto: un token de sesión
+# no sirve para confirmar un correo, ni al revés (ver deps.get_current_user).
+PROPOSITO_VERIFICAR_EMAIL = "verificar_email"
+
+
+def create_email_token(usuario_id: int, email: str) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(hours=settings.EMAIL_TOKEN_EXPIRE_HOURS)
+    return jwt.encode(
+        {"sub": str(usuario_id), "email": email, "proposito": PROPOSITO_VERIFICAR_EMAIL, "exp": expire},
+        settings.SECRET_KEY,
+        algorithm=settings.ALGORITHM,
+    )
+
+
+def decode_email_token(token: str) -> dict | None:
+    payload = decode_token(token)
+    if not payload or payload.get("proposito") != PROPOSITO_VERIFICAR_EMAIL:
+        return None
+    return payload

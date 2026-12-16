@@ -1,14 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from './api';
 
+/** Nombre, email y usuario los toma el servidor de la cuenta con sesión iniciada. */
 export interface CotizacionData {
-  nombre_cliente: string;
   telefono: string;
-  email: string;
   tipo_trabajo: string;
   descripcion: string;
   direccion?: string;
-  usuario_id?: number;
 }
 
 export interface CotizacionResponse {

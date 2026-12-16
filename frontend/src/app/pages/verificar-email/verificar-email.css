@@ -1,0 +1,103 @@
+.verificar {
+  min-height: calc(100vh - 60px);
+  padding: 100px 1.5rem 3rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.verificar-card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-top: 4px solid var(--azul);
+  border-radius: 6px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+}
+
+.verificar-icono {
+  font-size: 3rem;
+  margin-bottom: 0.75rem;
+}
+
+.verificar-card h1 {
+  font-size: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.verificar-card p {
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+}
+
+.verificar-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.btn-primario,
+.btn-secundario {
+  display: block;
+  padding: 0.9rem 1.5rem;
+  border-radius: 4px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.btn-primario {
+  background: var(--acento-fondo);
+  border: 2px solid var(--acento-fondo);
+  color: var(--sobre-color);
+}
+
+.btn-primario:hover:not(:disabled) {
+  background: var(--acento-fondo-hover);
+  border-color: var(--acento-fondo-hover);
+}
+
+.btn-primario:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn-secundario {
+  border: 2px solid var(--azul);
+  color: var(--azul);
+}
+
+.btn-secundario:hover {
+  background: var(--azul-fondo);
+  border-color: var(--azul-fondo);
+  color: var(--sobre-color);
+}
+
+.verificar-reenvio {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.verificar-reenvio label {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.verificar-reenvio input {
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 1rem;
+}
+
+.verificar-nota {
+  font-size: 0.85rem;
+  margin: 0;
+}

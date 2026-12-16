@@ -19,7 +19,7 @@ def get_current_user(
     if not token:
         raise HTTPException(status_code=401, detail="No autenticado")
     payload = decode_token(token)
-    if payload is None:
+    if payload is None or payload.get("proposito"):  # tokens con propósito no son de sesión
         raise HTTPException(status_code=401, detail="Token inválido o expirado")
     usuario = db.query(Usuario).filter(Usuario.id == int(payload["sub"])).first()
     if not usuario:
@@ -32,4 +32,12 @@ def get_current_admin(
 ) -> Usuario:
     if not usuario.es_admin:
         raise HTTPException(status_code=403, detail="Se requieren permisos de administrador")
+    return usuario
+
+
+def get_usuario_verificado(
+    usuario: Usuario = Depends(get_current_user),
+) -> Usuario:
+    if not usuario.es_admin and not usuario.email_verificado:
+        raise HTTPException(status_code=403, detail="Debes confirmar tu correo electrónico")
     return usuario

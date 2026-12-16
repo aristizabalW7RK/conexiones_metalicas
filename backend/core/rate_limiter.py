@@ -33,9 +33,13 @@ class RateLimiter:
         if len(self._attempts[key]) >= self.max_requests:
             raise HTTPException(
                 status_code=429,
-                detail="Demasiados intentos. Intenta de nuevo en 1 minuto.",
+                detail=f"Demasiados intentos. Intenta de nuevo en {max(1, self.window_seconds // 60)} minuto(s).",
             )
         self._attempts[key].append(now)
 
 
 rate_limit_login = RateLimiter(max_requests=5, window_seconds=60)
+# Registro y reenvío mandan correos: se limitan para que nadie use la web para
+# llenar de correos la bandeja de otra persona.
+rate_limit_registro = RateLimiter(max_requests=5, window_seconds=3600)
+rate_limit_reenvio = RateLimiter(max_requests=3, window_seconds=600)

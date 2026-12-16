@@ -10,53 +10,66 @@
   </div>
 
   <div class="registro-derecha">
-    <h2>Crear Cuenta</h2>
-    <form (ngSubmit)="crearCuenta()">
-      @if (error()) {
-        <div class="error-mensaje">{{ error() }}</div>
-      }
-      @if (exitoso()) {
-        <div class="exito-mensaje">Cuenta creada con éxito. Redirigiendo al inicio de sesión...</div>
-      }
-      <div class="form-group">
-        <label>Nombre completo</label>
-        <input type="text" placeholder="Tu nombre" [(ngModel)]="nombre" name="nombre" required>
+    @if (correoEnviadoA()) {
+      <div class="registro-revisa-correo">
+        <span class="sobre-icono">✉️</span>
+        <h2>Revisa tu correo</h2>
+        <p>Te enviamos un enlace de confirmación a <strong>{{ correoEnviadoA() }}</strong>.</p>
+        <p>Ábrelo para activar tu cuenta: entrarás directamente a la página con tu sesión iniciada.</p>
+        <p class="registro-nota">¿No lo ves? Revisa la carpeta de spam o promociones. El enlace vence en 24 horas.</p>
+        <button type="button" class="btn-reenviar" (click)="reenviarCorreo()" [disabled]="reenviando()">
+          {{ reenviando() ? 'Enviando…' : 'Reenviar correo' }}
+        </button>
+        @if (reenvioMensaje()) {
+          <p class="registro-nota">{{ reenvioMensaje() }}</p>
+        }
       </div>
-      <div class="form-group">
-        <label>Correo electrónico</label>
-        <input type="email" placeholder="tu@correo.com" [(ngModel)]="email" name="email" required>
-      </div>
-      <div class="form-group">
-        <label>Teléfono</label>
-        <div class="input-phone">
-          <span class="phone-prefix">+57</span>
-          <input type="tel" [value]="telefonoFormateado()" (input)="onTelefonoInput($event)" placeholder="300 111 1111" name="telefono" maxlength="12">
-          @if (telefonoDigitos()) {
-            <span class="phone-status" [class.valido]="telefonoCompleto()" [class.invalido]="!telefonoCompleto()">
-              {{ telefonoCompleto() ? '✓' : '✗' }}
-            </span>
-          }
+    } @else {
+      <h2>Crear Cuenta</h2>
+      <form (ngSubmit)="crearCuenta()">
+        @if (error()) {
+          <div class="error-mensaje">{{ error() }}</div>
+        }
+        <div class="form-group">
+          <label>Nombre completo</label>
+          <input type="text" placeholder="Tu nombre" [(ngModel)]="nombre" name="nombre" required>
         </div>
-      </div>
-      <div class="form-group">
-        <label>Fecha de nacimiento</label>
-        <input type="date" [(ngModel)]="fechaNacimiento" name="fechaNacimiento">
-      </div>
-      <div class="form-group">
-        <label>Contraseña</label>
-        <input type="password" placeholder="••••••••" [(ngModel)]="password" name="password" required>
-        <ul class="pw-requisitos">
-          <li [class.cumplido]="pwLargo()" [class.incumplido]="!pwLargo() && password()">8+ caracteres</li>
-          <li [class.cumplido]="pwMayuscula()" [class.incumplido]="!pwMayuscula() && password()">1 mayúscula</li>
-          <li [class.cumplido]="pwMinuscula()" [class.incumplido]="!pwMinuscula() && password()">1 minúscula</li>
-          <li [class.cumplido]="pwNumero()" [class.incumplido]="!pwNumero() && password()">1 número</li>
-          <li [class.cumplido]="pwSimbolo()" [class.incumplido]="!pwSimbolo() && password()">1 símbolo especial</li>
-        </ul>
-      </div>
-      <button class="btn-registro" type="submit" [disabled]="cargando()">
-        {{ cargando() ? 'Creando cuenta...' : 'CREAR CUENTA' }}
-      </button>
-    </form>
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input type="email" placeholder="tu@correo.com" [(ngModel)]="email" name="email" required>
+        </div>
+        <div class="form-group">
+          <label>Teléfono</label>
+          <div class="input-phone">
+            <span class="phone-prefix">+57</span>
+            <input type="tel" [value]="telefonoFormateado()" (input)="onTelefonoInput($event)" placeholder="300 111 1111" name="telefono" maxlength="12">
+            @if (telefonoDigitos()) {
+              <span class="phone-status" [class.valido]="telefonoCompleto()" [class.invalido]="!telefonoCompleto()">
+                {{ telefonoCompleto() ? '✓' : '✗' }}
+              </span>
+            }
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Fecha de nacimiento</label>
+          <input type="date" [(ngModel)]="fechaNacimiento" name="fechaNacimiento">
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" placeholder="••••••••" [(ngModel)]="password" name="password" required>
+          <ul class="pw-requisitos">
+            <li [class.cumplido]="pwLargo()" [class.incumplido]="!pwLargo() && password()">8+ caracteres</li>
+            <li [class.cumplido]="pwMayuscula()" [class.incumplido]="!pwMayuscula() && password()">1 mayúscula</li>
+            <li [class.cumplido]="pwMinuscula()" [class.incumplido]="!pwMinuscula() && password()">1 minúscula</li>
+            <li [class.cumplido]="pwNumero()" [class.incumplido]="!pwNumero() && password()">1 número</li>
+            <li [class.cumplido]="pwSimbolo()" [class.incumplido]="!pwSimbolo() && password()">1 símbolo especial</li>
+          </ul>
+        </div>
+        <button class="btn-registro" type="submit" [disabled]="cargando()">
+          {{ cargando() ? 'Creando cuenta...' : 'CREAR CUENTA' }}
+        </button>
+      </form>
+    }
     <p class="registro-login">¿Ya tienes cuenta? <a routerLink="/login">Ingresar</a></p>
   </div>
 </main>

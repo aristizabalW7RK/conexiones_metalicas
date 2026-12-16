@@ -76,6 +76,8 @@ El CI además aplica las migraciones en PostgreSQL y ejecuta `alembic check`.
 | POST | `/api/auth/login` | — | Login → cookie de sesión (JWT httpOnly) |
 | POST | `/api/auth/logout` | — | Cerrar sesión |
 | GET | `/api/auth/me` | Sesión | Perfil del usuario |
+| POST | `/api/auth/verificar-email` | — | Confirma el correo con el token del enlace e inicia sesión |
+| POST | `/api/auth/reenviar-verificacion` | — | Reenvía el enlace de confirmación |
 
 ### Portafolio
 | Método | Ruta | Auth | Descripción |
@@ -100,7 +102,7 @@ El CI además aplica las migraciones en PostgreSQL y ejecuta `alembic check`.
 ### Cotizaciones
 | Método | Ruta | Auth | Descripción |
 |--------|------|------|-------------|
-| POST | `/api/cotizaciones` | — | Crear cotización |
+| POST | `/api/cotizaciones` | Sesión con correo confirmado | Crear cotización (nombre y email salen de la cuenta) |
 | GET | `/api/cotizaciones` | Admin | Listar (`?estado=`) |
 | PATCH | `/api/cotizaciones/{id}/estado` | Admin | Cambiar estado |
 
@@ -125,6 +127,10 @@ El CI además aplica las migraciones en PostgreSQL y ejecuta `alembic check`.
 | `SUPABASE_BUCKET` | opcional | Bucket público de imágenes (por defecto `imagenes`) |
 | `MAX_UPLOAD_MB` | opcional | Tamaño máximo de imagen (por defecto 8) |
 | `CORS_ORIGINS` | opcional | Orígenes extra separados por comas (por defecto `http://localhost:4200`) |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` | Vercel (+ local opcional) | Servidor de correo para confirmar cuentas (p. ej. Gmail con contraseña de aplicación). Sin `SMTP_HOST`, el enlace se escribe en el log |
+| `EMAIL_FROM` | Vercel | Remitente, p. ej. `Conexiones Metálicas <correo@gmail.com>` |
+| `FRONTEND_URL` | opcional | URL pública para los enlaces de los correos. En Vercel se deduce del dominio de producción |
+| `MAX_COTIZACIONES_POR_DIA` | opcional | Límite de cotizaciones por cuenta en 24 h (por defecto 5) |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | solo local | Para que el seed cree el primer administrador |
 
 ---

@@ -1,0 +1,34 @@
+<main class="verificar">
+  <div class="verificar-card">
+    @switch (estado()) {
+      @case ('verificando') {
+        <div class="verificar-icono">⏳</div>
+        <h1>Confirmando tu correo…</h1>
+      }
+      @case ('exito') {
+        <div class="verificar-icono">✅</div>
+        <h1>¡Listo, {{ nombre() }}!</h1>
+        <p>Tu correo quedó confirmado y ya iniciaste sesión.</p>
+        <div class="verificar-acciones">
+          <a routerLink="/cotizacion" class="btn-primario">Solicitar una cotización</a>
+          <a routerLink="/" class="btn-secundario">Ir al inicio</a>
+        </div>
+      }
+      @case ('error') {
+        <div class="verificar-icono">⚠️</div>
+        <h1>No pudimos confirmar tu correo</h1>
+        <p>{{ error() }}</p>
+        <form class="verificar-reenvio" (ngSubmit)="reenviar()">
+          <label for="email">Escribe tu correo y te enviamos un enlace nuevo:</label>
+          <input id="email" type="email" placeholder="tu@correo.com" [(ngModel)]="email" name="email" required>
+          <button type="submit" class="btn-primario" [disabled]="reenviando() || !email()">
+            {{ reenviando() ? 'Enviando…' : 'Enviar enlace nuevo' }}
+          </button>
+          @if (reenvioMensaje()) {
+            <p class="verificar-nota">{{ reenvioMensaje() }}</p>
+          }
+        </form>
+      }
+    }
+  </div>
+</main>

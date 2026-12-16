@@ -5,57 +5,64 @@
     <h1 class="cotizacion-titulo">SOLICITA TU <span>COTIZACIÓN</span></h1>
     <p class="cotizacion-descripcion">Cuéntanos sobre tu proyecto y te contactamos a la brevedad.</p>
 
-    <form (ngSubmit)="enviarCotizacion()">
-      @if (error()) {
-        <div class="error-mensaje">{{ error() }}</div>
-      }
-      @if (exitoso()) {
-        <div class="exito-mensaje">¡Cotización enviada con éxito! Te contactaremos pronto.</div>
-      }
-      <div class="form-group">
-        <label>Nombre completo</label>
-        <input type="text" placeholder="Tu nombre" [(ngModel)]="nombreCliente" name="nombreCliente" required>
-      </div>
-      <div class="form-group">
-        <label>Teléfono</label>
-        <div class="input-phone">
-          <span class="phone-prefix">+57</span>
-          <input type="tel" [value]="telefonoFormateado()" (input)="onTelefonoInput($event)" placeholder="300 111 1111" name="telefono" maxlength="12" required>
-          @if (telefonoDigitos()) {
-            <span class="phone-status" [class.valido]="telefonoCompleto()" [class.invalido]="!telefonoCompleto()">
-              {{ telefonoCompleto() ? '✓' : '✗' }}
-            </span>
-          }
+    @if (!authService.sesionLista()) {
+      <div class="cotizacion-cargando">Cargando…</div>
+    } @else if (!authService.usuario()) {
+      <div class="cotizacion-requiere-cuenta">
+        <h2>Necesitas una cuenta para cotizar</h2>
+        <p>Así confirmamos que eres tú y podemos responderte directamente. Registrarte es gratis y toma un minuto.</p>
+        <div class="cotizacion-acciones">
+          <a class="btn-cotizacion" routerLink="/registro">Crear cuenta</a>
+          <a class="btn-secundario" routerLink="/login" [queryParams]="{ volver: '/cotizacion' }">Ya tengo cuenta</a>
         </div>
       </div>
-      <div class="form-group">
-        <label>Correo electrónico</label>
-        <input type="email" placeholder="tu@correo.com" [(ngModel)]="email" name="email" required>
-      </div>
-      <div class="form-group">
-        <label>Dirección de la obra</label>
-        <input type="text" placeholder="Ciudad, barrio, dirección" [(ngModel)]="direccion" name="direccion">
-      </div>
-      <div class="form-group">
-        <label>Tipo de trabajo</label>
-        <select [(ngModel)]="tipoTrabajo" name="tipoTrabajo" required>
-          <option value="">Selecciona una opción</option>
-          <option value="baranda">Baranda</option>
-          <option value="reja">Reja</option>
-          <option value="puerta">Puerta</option>
-          <option value="estructura">Estructura</option>
-          <option value="artistico">Otros</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Descripción del trabajo</label>
-        <textarea placeholder="Describe lo que necesitas..." [(ngModel)]="descripcion" name="descripcion" required></textarea>
-      </div>
+    } @else {
+      <form (ngSubmit)="enviarCotizacion()">
+        @if (error()) {
+          <div class="error-mensaje">{{ error() }}</div>
+        }
+        @if (exitoso()) {
+          <div class="exito-mensaje">¡Cotización enviada con éxito! Te contactaremos pronto a {{ authService.usuario()!.email }}.</div>
+        }
+        <div class="cotizacion-cuenta">
+          Cotizando como <strong>{{ authService.usuario()!.nombre }}</strong> · {{ authService.usuario()!.email }}
+        </div>
+        <div class="form-group">
+          <label>Teléfono</label>
+          <div class="input-phone">
+            <span class="phone-prefix">+57</span>
+            <input type="tel" [value]="telefonoFormateado()" (input)="onTelefonoInput($event)" placeholder="300 111 1111" name="telefono" maxlength="12" required>
+            @if (telefonoDigitos()) {
+              <span class="phone-status" [class.valido]="telefonoCompleto()" [class.invalido]="!telefonoCompleto()">
+                {{ telefonoCompleto() ? '✓' : '✗' }}
+              </span>
+            }
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Dirección de la obra</label>
+          <input type="text" placeholder="Ciudad, barrio, dirección" [(ngModel)]="direccion" name="direccion" maxlength="300">
+        </div>
+        <div class="form-group">
+          <label>Tipo de trabajo</label>
+          <select [(ngModel)]="tipoTrabajo" name="tipoTrabajo" required>
+            <option value="">Selecciona una opción</option>
+            @for (cat of categorias(); track cat.id) {
+              <option [value]="cat.nombre">{{ cat.nombre }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Descripción del trabajo</label>
+          <textarea placeholder="Describe lo que necesitas: medidas, materiales, ubicación…" [(ngModel)]="descripcion" name="descripcion" [maxlength]="descripcionMax" required></textarea>
+          <span class="contador">{{ descripcion().length }}/{{ descripcionMax }}</span>
+        </div>
 
-      <button class="btn-cotizacion" type="submit" [disabled]="cargando()">
-        {{ cargando() ? 'ENVIANDO...' : 'ENVIAR COTIZACIÓN' }}
-      </button>
-    </form>
+        <button class="btn-cotizacion" type="submit" [disabled]="cargando()">
+          {{ cargando() ? 'ENVIANDO...' : 'ENVIAR COTIZACIÓN' }}
+        </button>
+      </form>
+    }
   </div>
 
   <div class="cotizacion-texto-der">

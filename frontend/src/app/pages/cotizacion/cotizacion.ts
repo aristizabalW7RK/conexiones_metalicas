@@ -1,10 +1,13 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { TemaService } from '../../services/tema';
 import { CotizacionService } from '../../services/cotizacion';
 import { AuthService } from '../../services/auth';
+import { Categoria, PortafolioService } from '../../services/portafolio';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DESCRIPCION_MIN = 10;
+const DESCRIPCION_MAX = 2000;
 
 function formatearTelefono(digitos: string): string {
   const d = digitos.replace(/\D/g, '').slice(0, 10);
@@ -15,27 +18,41 @@ function formatearTelefono(digitos: string): string {
 
 @Component({
   selector: 'app-cotizacion',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './cotizacion.html',
   styleUrl: './cotizacion.css',
 })
 export class Cotizacion {
   private cotizacionService = inject(CotizacionService);
-  private authService = inject(AuthService);
+  private portafolioService = inject(PortafolioService);
+  authService = inject(AuthService);
   temaService = inject(TemaService);
 
-  nombreCliente = signal('');
+  readonly descripcionMax = DESCRIPCION_MAX;
+
+  categorias = signal<Categoria[]>([]);
   telefonoDigitos = signal('');
   telefonoFormateado = computed(() => formatearTelefono(this.telefonoDigitos()));
   telefonoCompleto = computed(() => this.telefonoDigitos().length === 10 && this.telefonoDigitos().startsWith('3'));
-  email = signal('');
-  emailValido = computed(() => !this.email() || EMAIL_RE.test(this.email()));
   direccion = signal('');
   tipoTrabajo = signal('');
   descripcion = signal('');
   error = signal('');
   cargando = signal(false);
   exitoso = signal(false);
+
+  constructor() {
+    this.portafolioService.obtenerCategorias().subscribe({
+      next: cats => this.categorias.set(cats),
+      error: () => this.error.set('No se pudieron cargar los tipos de trabajo. Recarga la página.'),
+    });
+
+    // Rellena el teléfono con el de la cuenta (guardado como +57XXXXXXXXXX).
+    effect(() => {
+      const tel = this.authService.usuario()?.telefono;
+      if (tel && !this.telefonoDigitos()) this.telefonoDigitos.set(tel.replace(/\D/g, '').slice(-10));
+    });
+  }
 
   onTelefonoInput(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -45,35 +62,28 @@ export class Cotizacion {
   }
 
   enviarCotizacion() {
-    if (!this.nombreCliente()) { this.error.set('El nombre es obligatorio'); return; }
     if (!this.telefonoCompleto()) { this.error.set('El teléfono debe ser un celular colombiano de 10 dígitos (ej: 300 111 1111)'); return; }
-    if (!this.email() || !this.emailValido()) { this.error.set('El correo electrónico no es válido'); return; }
     if (!this.tipoTrabajo()) { this.error.set('Selecciona un tipo de trabajo'); return; }
-    if (!this.descripcion()) { this.error.set('La descripción es obligatoria'); return; }
+    if (this.descripcion().trim().length < DESCRIPCION_MIN) { this.error.set(`Describe tu proyecto con al menos ${DESCRIPCION_MIN} caracteres`); return; }
     this.cargando.set(true);
     this.error.set('');
-    const datos = {
-      nombre_cliente: this.nombreCliente(),
+    this.exitoso.set(false);
+    this.cotizacionService.crear({
       telefono: this.telefonoDigitos(),
-      email: this.email(),
       tipo_trabajo: this.tipoTrabajo(),
-      descripcion: this.descripcion(),
-      direccion: this.direccion() || undefined,
-      usuario_id: this.authService.usuarioId ?? undefined,
-    };
-    this.cotizacionService.crear(datos).subscribe({
+      descripcion: this.descripcion().trim(),
+      direccion: this.direccion().trim() || undefined,
+    }).subscribe({
       next: () => {
         this.exitoso.set(true);
         this.cargando.set(false);
-        this.nombreCliente.set('');
-        this.telefonoDigitos.set('');
-        this.email.set('');
         this.direccion.set('');
         this.tipoTrabajo.set('');
         this.descripcion.set('');
       },
       error: err => {
-        this.error.set(err.error?.detail || 'Error al enviar la cotización');
+        const detalle = err.error?.detail;
+        this.error.set(typeof detalle === 'string' ? detalle : 'Error al enviar la cotización');
         this.cargando.set(false);
       },
     });

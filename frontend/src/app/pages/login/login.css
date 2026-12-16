@@ -142,3 +142,28 @@ form {
     font-size: 0.9rem;
   }
 }
+.btn-reenviar {
+  display: block;
+  margin-top: 0.6rem;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--azul);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.btn-reenviar:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.info-mensaje {
+  background-color: var(--azul-suave);
+  border-left: 3px solid var(--azul);
+  color: var(--text-primary);
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  border-radius: 4px;
+}

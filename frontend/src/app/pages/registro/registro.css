@@ -285,3 +285,53 @@ form {
     font-size: 0.9rem;
   }
 }
+.registro-revisa-correo {
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.registro-revisa-correo .sobre-icono {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.registro-revisa-correo h2 {
+  margin-bottom: 1rem;
+}
+
+.registro-revisa-correo p {
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+.registro-revisa-correo strong {
+  color: var(--text-primary);
+}
+
+.registro-nota {
+  font-size: 0.85rem;
+}
+
+.btn-reenviar {
+  margin-top: 0.5rem;
+  background: none;
+  border: 2px solid var(--azul);
+  color: var(--azul);
+  padding: 0.7rem 1.4rem;
+  font-weight: 700;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.btn-reenviar:hover:not(:disabled) {
+  background: var(--azul-fondo);
+  border-color: var(--azul-fondo);
+  color: var(--sobre-color);
+}
+
+.btn-reenviar:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

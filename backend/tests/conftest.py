@@ -79,13 +79,13 @@ def _crear_sesion(client, nombre, email, es_admin=False):
         "email": email,
         "password": _TEST_PASSWORD,
     }).json()
-    if es_admin:
-        db = TestSessionLocal()
-        from backend.models.models import Usuario as UsuarioModel
-        usuario = db.query(UsuarioModel).filter(UsuarioModel.id == user_resp["id"]).first()
-        usuario.es_admin = True
-        db.commit()
-        db.close()
+    db = TestSessionLocal()
+    from backend.models.models import Usuario as UsuarioModel
+    usuario = db.query(UsuarioModel).filter(UsuarioModel.id == user_resp["id"]).first()
+    usuario.email_verificado = True  # en los tests se da por confirmado el correo
+    usuario.es_admin = es_admin
+    db.commit()
+    db.close()
     resp = client.post("/api/auth/login", json={
         "email": email,
         "password": _TEST_PASSWORD,

@@ -21,6 +21,7 @@ export interface UsuarioResponse {
   email: string;
   telefono: string | null;
   es_admin: boolean;
+  email_verificado: boolean;
   created_at: string;
 }
 
@@ -28,12 +29,10 @@ export interface UsuarioResponse {
 export class AuthService {
   private api = inject(ApiService);
 
-  usuario = signal<{
-    id: number;
-    nombre: string;
-    email: string;
-    es_admin: boolean;
-  } | null>(null);
+  usuario = signal<UsuarioResponse | null>(null);
+
+  /** false mientras se consulta /me al cargar la web (evita mostrar "inicia sesión" por un instante) */
+  sesionLista = signal(false);
 
   /** Resuelve cuando la verificación inicial de /me termina */
   autenticacionLista: Promise<void>;
@@ -51,10 +50,12 @@ export class AuthService {
     this.api.get<UsuarioResponse>('/api/auth/me').subscribe({
       next: res => {
         this.usuario.set(res);
+        this.sesionLista.set(true);
         this.autenticacionResolve();
       },
       error: () => {
         this.usuario.set(null);
+        this.sesionLista.set(true);
         this.autenticacionResolve();
       },
     });
@@ -88,6 +89,17 @@ export class AuthService {
     return this.api.post<UsuarioResponse>('/api/auth/login', datos).pipe(
       tap(res => this.usuario.set(res)),
     );
+  }
+
+  /** Confirma el correo con el token del enlace y deja la sesión iniciada. */
+  verificarEmail(token: string) {
+    return this.api.post<UsuarioResponse>('/api/auth/verificar-email', { token }).pipe(
+      tap(res => this.usuario.set(res)),
+    );
+  }
+
+  reenviarVerificacion(email: string) {
+    return this.api.post<{ mensaje: string }>('/api/auth/reenviar-verificacion', { email });
   }
 
   logout() {

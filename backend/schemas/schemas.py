@@ -1,16 +1,24 @@
 import re
-from pydantic import BaseModel, ConfigDict, EmailStr, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
 
 # --- Usuario ---
 class UsuarioCreate(BaseModel):
-    nombre: str
+    nombre: str = Field(min_length=2, max_length=100)
     telefono: Optional[str] = None
     email: EmailStr
-    password: str
+    password: str = Field(max_length=128)
     fecha_nacimiento: Optional[date] = None
+
+    @field_validator("nombre")
+    @classmethod
+    def nombre_limpio(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if len(v) < 2:
+            raise ValueError("El nombre es obligatorio")
+        return v
 
     @field_validator("password")
     @classmethod
@@ -45,12 +53,19 @@ class UsuarioOut(BaseModel):
     email: str
     telefono: Optional[str]
     es_admin: bool
+    email_verificado: bool
     created_at: datetime
     model_config = ConfigDict(from_attributes=True)
 
 class LoginSchema(BaseModel):
     email: EmailStr
     password: str
+
+class VerificarEmailSchema(BaseModel):
+    token: str = Field(max_length=2000)
+
+class ReenviarVerificacionSchema(BaseModel):
+    email: EmailStr
 
 class TokenOut(BaseModel):
     access_token: str
@@ -115,13 +130,11 @@ class ProductoOut(ProductoCreate):
 
 # --- Cotizacion ---
 class CotizacionCreate(BaseModel):
-    nombre_cliente: str
+    """Lo que envía el cliente. Nombre, email y usuario se toman de su cuenta."""
     telefono: str
-    email: EmailStr
-    tipo_trabajo: str
-    descripcion: str
-    direccion: Optional[str] = None
-    usuario_id: Optional[int] = None
+    tipo_trabajo: str = Field(min_length=1, max_length=100)
+    descripcion: str = Field(min_length=10, max_length=2000)
+    direccion: Optional[str] = Field(default=None, max_length=300)
 
     @field_validator("telefono")
     @classmethod

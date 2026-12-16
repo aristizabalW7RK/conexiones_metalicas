@@ -274,3 +274,12 @@
     font-size: 0.9rem;
   }
 }
+.servicio-cargando {
+  min-height: 140px;
+  animation: pulso 1.2s ease-in-out infinite;
+}
+
+@keyframes pulso {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}

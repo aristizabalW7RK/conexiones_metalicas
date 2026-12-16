@@ -24,26 +24,18 @@
   <div class="servicios-izquierda">
     <h2 class="servicios-titulo">Nuestros Servicios</h2>
     <div class="servicios-grid">
-      <div class="servicio-card">
-        <span class="servicio-icono">🔩</span>
-        <h3>Barandas</h3>
-        <p>Diseño y fabricación de barandas metálicas para interiores y exteriores.</p>
-      </div>
-      <div class="servicio-card">
-        <span class="servicio-icono">🚪</span>
-        <h3>Rejas y Puertas</h3>
-        <p>Rejas de seguridad y puertas metálicas a medida para tu hogar o negocio.</p>
-      </div>
-      <div class="servicio-card">
-        <span class="servicio-icono">🏗️</span>
-        <h3>Estructuras</h3>
-        <p>Estructuras metálicas para construcción, techos y cubiertas.</p>
-      </div>
-      <div class="servicio-card">
-        <span class="servicio-icono">🎨</span>
-        <h3>Otros</h3>
-        <p>Diseños artisticos personalizados.</p>
-      </div>
+      @if (cargandoServicios()) {
+        @for (n of [1, 2, 3, 4]; track n) {
+          <div class="servicio-card servicio-cargando"></div>
+        }
+      }
+      @for (cat of servicios(); track cat.id) {
+        <div class="servicio-card">
+          <span class="servicio-icono">{{ icono(cat.nombre) }}</span>
+          <h3>{{ cat.nombre }}</h3>
+          <p>{{ cat.descripcion || 'Trabajos de ' + cat.nombre.toLowerCase() + ' a la medida de tu proyecto.' }}</p>
+        </div>
+      }
     </div>
   </div>
 

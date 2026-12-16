@@ -39,11 +39,16 @@ class TestRegistro:
 
 class TestLogin:
     def test_login_exitoso(self, client):
-        client.post("/api/auth/registro", json={
+        user = client.post("/api/auth/registro", json={
             "nombre": "Juan",
             "email": "login@example.com",
             "password": "Miclav3!",
-        })
+        }).json()
+        from backend.models.models import Usuario
+        from backend.tests.conftest import TestSessionLocal
+        db = TestSessionLocal()
+        db.query(Usuario).filter(Usuario.id == user["id"]).update({"email_verificado": True})
+        db.commit(); db.close()
         response = client.post("/api/auth/login", json={
             "email": "login@example.com",
             "password": "Miclav3!",

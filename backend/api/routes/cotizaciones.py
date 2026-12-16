@@ -1,16 +1,48 @@
+from datetime import datetime, timedelta, timezone
+
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import func
 from sqlalchemy.orm import Session
+from backend.core.config import settings
 from backend.core.database import get_db
-from backend.core.deps import get_current_user, get_current_admin
-from backend.models.models import Cotizacion, Favorito, Usuario
+from backend.core.deps import get_current_user, get_current_admin, get_usuario_verificado
+from backend.models.models import Categoria, Cotizacion, Favorito, Usuario
 from backend.schemas.schemas import CotizacionCreate, CotizacionOut, FavoritoOut
 
 router = APIRouter(tags=["Cotizaciones y Favoritos"])
 
 # Cotizaciones
 @router.post("/cotizaciones", response_model=CotizacionOut, status_code=201)
-def crear_cotizacion(datos: CotizacionCreate, db: Session = Depends(get_db)):
-    cotizacion = Cotizacion(**datos.model_dump())
+def crear_cotizacion(
+    datos: CotizacionCreate,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_usuario_verificado),
+):
+    categoria = db.query(Categoria).filter(
+        func.lower(Categoria.nombre) == datos.tipo_trabajo.strip().lower()
+    ).first()
+    if not categoria:
+        raise HTTPException(status_code=400, detail="Selecciona un tipo de trabajo de la lista")
+
+    hace_un_dia = datetime.now(timezone.utc) - timedelta(days=1)
+    recientes = db.query(Cotizacion).filter(
+        Cotizacion.usuario_id == usuario.id, Cotizacion.created_at >= hace_un_dia
+    ).count()
+    if recientes >= settings.MAX_COTIZACIONES_POR_DIA:
+        raise HTTPException(
+            status_code=429,
+            detail="Ya enviaste varias cotizaciones hoy. Te contactaremos pronto; si es urgente, escríbenos por WhatsApp.",
+        )
+
+    cotizacion = Cotizacion(
+        usuario_id=usuario.id,
+        nombre_cliente=usuario.nombre,
+        email=usuario.email,
+        telefono=datos.telefono,
+        tipo_trabajo=categoria.nombre,
+        descripcion=datos.descripcion.strip(),
+        direccion=(datos.direccion or "").strip() or None,
+    )
     db.add(cotizacion)
     db.commit()
     db.refresh(cotizacion)

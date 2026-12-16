@@ -56,6 +56,7 @@ def seed_admin(db) -> None:
     existente = db.query(Usuario).filter(func.lower(Usuario.email) == email).first()
     if existente:
         existente.es_admin = True
+        existente.email_verificado = True
         print(f"  ✓ Usuario existente promovido a administrador: {email}")
     else:
         db.add(Usuario(
@@ -63,6 +64,7 @@ def seed_admin(db) -> None:
             email=email,
             password_hash=hash_password(settings.ADMIN_PASSWORD),
             es_admin=True,
+            email_verificado=True,
         ))
         print(f"  ✓ Administrador creado: {email}")
     db.commit()
