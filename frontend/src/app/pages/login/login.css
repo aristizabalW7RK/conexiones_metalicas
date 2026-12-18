@@ -167,3 +167,13 @@ form {
   font-size: 0.85rem;
   border-radius: 4px;
 }
+
+.olvide {
+  align-self: flex-end;
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  color: var(--azul);
+  text-decoration: none;
+}
+
+.olvide:hover { text-decoration: underline; }

@@ -102,6 +102,31 @@ export class AuthService {
     return this.api.post<{ mensaje: string }>('/api/auth/reenviar-verificacion', { email });
   }
 
+  /** Pide el correo para crear una contraseña nueva. La respuesta es la misma exista o no la cuenta. */
+  olvidePassword(email: string) {
+    return this.api.post<{ mensaje: string }>('/api/auth/olvide-password', { email });
+  }
+
+  /** Pone la contraseña nueva con el enlace del correo y deja la sesión iniciada. */
+  restablecerPassword(token: string, password: string) {
+    return this.api.post<UsuarioResponse>('/api/auth/restablecer-password', { token, password }).pipe(
+      tap(res => this.usuario.set(res)),
+    );
+  }
+
+  actualizarPerfil(datos: { nombre: string; telefono: string | null }) {
+    return this.api.put<UsuarioResponse>('/api/auth/me', datos).pipe(
+      tap(res => this.usuario.set(res)),
+    );
+  }
+
+  /** Cambia la contraseña; esta sesión sigue y las de otros dispositivos se cierran. */
+  cambiarPassword(password_actual: string, password_nueva: string) {
+    return this.api.post<UsuarioResponse>('/api/auth/cambiar-password', { password_actual, password_nueva }).pipe(
+      tap(res => this.usuario.set(res)),
+    );
+  }
+
   logout() {
     this.api.post('/api/auth/logout', {}).pipe(
       finalize(() => this.usuario.set(null)),

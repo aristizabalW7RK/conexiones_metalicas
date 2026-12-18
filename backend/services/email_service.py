@@ -13,7 +13,7 @@ from email.utils import formataddr, parseaddr
 from urllib.parse import quote
 
 from backend.core.config import settings
-from backend.core.security import create_email_token
+from backend.core.security import RESTABLECER_EXPIRA_MINUTOS, create_email_token, create_reset_token
 from backend.models.models import Cotizacion, Pedido, Usuario
 
 logger = logging.getLogger(__name__)
@@ -117,6 +117,33 @@ def enviar_confirmacion_email(usuario: Usuario) -> bool:
     )
     return enviar_correo(usuario.email, asunto, texto, cuerpo)
 
+
+
+def enviar_restablecer_password(usuario: Usuario) -> bool:
+    token = create_reset_token(usuario.id, usuario.password_hash)
+    enlace = f"{settings.url_frontend}/restablecer-password?token={token}"
+    nombre = _primer_nombre(usuario.nombre)
+    minutos = RESTABLECER_EXPIRA_MINUTOS
+    asunto = f"Crea una contraseña nueva — {NOMBRE_MARCA}"
+    texto = (
+        f"Hola {nombre},\n\n"
+        "Recibimos una solicitud para cambiar la contraseña de tu cuenta. Crea una nueva con este enlace:\n\n"
+        f"{enlace}\n\n"
+        f"El enlace vence en {minutos} minutos y sirve una sola vez. "
+        "Si no lo pediste, ignora este mensaje: tu contraseña no cambia."
+    )
+    cuerpo = _plantilla(
+        titulo=f"Hola {html.escape(nombre)}",
+        parrafos=[
+            "Recibimos una solicitud para cambiar la contraseña de tu cuenta.",
+            "Haz clic en el botón para crear una nueva.",
+        ],
+        boton_texto="Crear contraseña nueva",
+        boton_url=enlace,
+        nota=f"El enlace vence en {minutos} minutos y sirve una sola vez. "
+             "Si no lo pediste, ignora este mensaje: tu contraseña no cambia.",
+    )
+    return enviar_correo(usuario.email, asunto, texto, cuerpo)
 
 # --- Cotizaciones ---
 

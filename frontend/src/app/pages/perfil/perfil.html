@@ -1,21 +1,70 @@
 <main class="perfil">
-  <div class="perfil-card">
-    <h1>Mi Perfil</h1>
-    <div class="perfil-info">
-      <div class="campo">
-        <span class="etiqueta">Nombre</span>
-        <span class="valor">{{ authService.nombre }}</span>
-      </div>
-      <div class="campo">
-        <span class="etiqueta">Email</span>
-        <span class="valor">{{ authService.email }}</span>
-      </div>
-      <div class="campo">
-        <span class="etiqueta">Rol</span>
-        <span class="valor rol">{{ authService.esAdmin ? 'Administrador' : 'Usuario' }}</span>
-      </div>
+  <div class="perfil-contenido">
+    <h1>Mi perfil</h1>
+
+    <div class="accesos">
+      <a routerLink="/mis-pedidos">🛒 Mis pedidos</a>
+      <a routerLink="/mis-cotizaciones">📋 Mis cotizaciones</a>
+      <a routerLink="/carrito">♥ Guardados</a>
     </div>
-    <a routerLink="/mis-cotizaciones" class="btn-principal">Mis cotizaciones</a>
-    <a routerLink="/" class="btn-volver">← Volver al inicio</a>
+
+    <section class="perfil-card">
+      <h2>Mis datos</h2>
+      <form (ngSubmit)="guardarDatos()">
+        <div class="campo">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" type="text" name="nombre" maxlength="100" autocomplete="name"
+            [ngModel]="nombre()" (ngModelChange)="nombre.set($event)">
+        </div>
+        <div class="campo">
+          <label for="email">Correo</label>
+          <input id="email" type="email" [value]="authService.email" disabled>
+          <small>El correo no se puede cambiar.
+            @if (authService.usuario()?.es_admin) { · Rol: Administrador }</small>
+        </div>
+        <div class="campo">
+          <label for="telefono">Celular</label>
+          <div class="telefono">
+            <span>+57</span>
+            <input id="telefono" type="tel" name="telefono" maxlength="12" placeholder="300 111 1111" autocomplete="tel-national"
+              [value]="telefono()" (input)="onTelefono($event)">
+          </div>
+          <small>Lo usamos para contactarte por tus pedidos y cotizaciones.</small>
+        </div>
+        @if (datosError()) { <p class="mensaje error" role="alert">{{ datosError() }}</p> }
+        @if (datosMensaje()) { <p class="mensaje exito" role="status">{{ datosMensaje() }}</p> }
+        <button type="submit" class="btn-principal" [disabled]="guardandoDatos()">
+          {{ guardandoDatos() ? 'Guardando…' : 'Guardar datos' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="perfil-card">
+      <h2>Cambiar contraseña</h2>
+      <form (ngSubmit)="cambiarPassword()">
+        <div class="campo">
+          <label for="actual">Contraseña actual</label>
+          <input id="actual" type="password" name="actual" autocomplete="current-password"
+            [ngModel]="actual()" (ngModelChange)="actual.set($event)">
+          <small><a routerLink="/olvide-password" [queryParams]="{ email: authService.email }">¿La olvidaste?</a></small>
+        </div>
+        <div class="campo">
+          <label for="nueva">Contraseña nueva</label>
+          <input id="nueva" type="password" name="nueva" autocomplete="new-password"
+            [ngModel]="nueva()" (ngModelChange)="nueva.set($event)">
+          <app-requisitos-password [password]="nueva()" />
+        </div>
+        <div class="campo">
+          <label for="confirmacion">Repite la contraseña nueva</label>
+          <input id="confirmacion" type="password" name="confirmacion" autocomplete="new-password"
+            [ngModel]="confirmacion()" (ngModelChange)="confirmacion.set($event)">
+        </div>
+        @if (passwordError()) { <p class="mensaje error" role="alert">{{ passwordError() }}</p> }
+        @if (passwordMensaje()) { <p class="mensaje exito" role="status">{{ passwordMensaje() }}</p> }
+        <button type="submit" class="btn-principal" [disabled]="guardandoPassword()">
+          {{ guardandoPassword() ? 'Cambiando…' : 'Cambiar contraseña' }}
+        </button>
+      </form>
+    </section>
   </div>
 </main>

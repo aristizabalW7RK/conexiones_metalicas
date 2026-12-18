@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from backend.core.database import get_db
 from backend.core.config import settings
-from backend.core.security import decode_token
+from backend.core.security import decode_token, huella_password
 from backend.models.models import Usuario
 
 
@@ -24,6 +24,9 @@ def get_current_user(
     usuario = db.query(Usuario).filter(Usuario.id == int(payload["sub"])).first()
     if not usuario:
         raise HTTPException(status_code=401, detail="Usuario no encontrado")
+    # Si la contraseña cambió después de crear la sesión, la sesión ya no vale
+    if "pv" in payload and payload["pv"] != huella_password(usuario.password_hash):
+        raise HTTPException(status_code=401, detail="Tu sesión se cerró porque cambió la contraseña. Ingresa de nuevo.")
     return usuario
 
 

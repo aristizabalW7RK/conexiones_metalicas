@@ -25,6 +25,7 @@
       <div class="form-group">
         <label>Contraseña</label>
         <input type="password" placeholder="••••••••" [(ngModel)]="password" name="password" required>
+        <a class="olvide" routerLink="/olvide-password" [queryParams]="email() ? { email: email() } : {}">¿Olvidaste tu contraseña?</a>
       </div>
 
       <button class="btn-login" type="submit" [disabled]="cargando()">

@@ -43,3 +43,6 @@ rate_limit_login = RateLimiter(max_requests=5, window_seconds=60)
 # llenar de correos la bandeja de otra persona.
 rate_limit_registro = RateLimiter(max_requests=5, window_seconds=3600)
 rate_limit_reenvio = RateLimiter(max_requests=3, window_seconds=600)
+rate_limit_olvide = RateLimiter(max_requests=3, window_seconds=600)
+# Cambiar la contraseña pide la actual: se limita para que no sirva para adivinarla
+rate_limit_cambio_password = RateLimiter(max_requests=5, window_seconds=600)

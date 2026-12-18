@@ -67,6 +67,35 @@ class VerificarEmailSchema(BaseModel):
 class ReenviarVerificacionSchema(BaseModel):
     email: EmailStr
 
+class OlvidePasswordSchema(BaseModel):
+    email: EmailStr
+
+class RestablecerPasswordSchema(BaseModel):
+    token: str = Field(max_length=2000)
+    password: str = Field(max_length=128)
+
+    _password = field_validator("password")(UsuarioCreate.password_segura.__func__)
+
+class CambiarPasswordSchema(BaseModel):
+    password_actual: str = Field(max_length=128)
+    password_nueva: str = Field(max_length=128)
+
+    _password = field_validator("password_nueva")(UsuarioCreate.password_segura.__func__)
+
+class PerfilUpdate(BaseModel):
+    """Datos que el usuario puede cambiar de su cuenta. Teléfono vacío lo borra."""
+    nombre: str = Field(min_length=2, max_length=100)
+    telefono: Optional[str] = None
+
+    _nombre = field_validator("nombre")(UsuarioCreate.nombre_limpio.__func__)
+
+    @field_validator("telefono", mode="before")
+    @classmethod
+    def vacio_es_none(cls, v):
+        return None if v is None or (isinstance(v, str) and not v.strip()) else v
+
+    _telefono = field_validator("telefono")(UsuarioCreate.telefono_colombiano.__func__)
+
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"

@@ -6,12 +6,19 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 from backend.core.database import get_db
 from backend.core.deps import get_current_user
-from backend.core.security import hash_password, verify_password, create_access_token, decode_email_token
+from backend.core.security import (
+    create_access_token, decode_email_token, decode_reset_token, hash_password, huella_password, verify_password,
+)
 from backend.core.config import settings
-from backend.core.rate_limiter import rate_limit_login, rate_limit_registro, rate_limit_reenvio
+from backend.core.rate_limiter import (
+    rate_limit_cambio_password, rate_limit_login, rate_limit_olvide, rate_limit_registro, rate_limit_reenvio,
+)
 from backend.models.models import Usuario
-from backend.schemas.schemas import UsuarioCreate, UsuarioOut, LoginSchema, VerificarEmailSchema, ReenviarVerificacionSchema
-from backend.services.email_service import enviar_confirmacion_email
+from backend.schemas.schemas import (
+    CambiarPasswordSchema, LoginSchema, OlvidePasswordSchema, PerfilUpdate, ReenviarVerificacionSchema,
+    RestablecerPasswordSchema, UsuarioCreate, UsuarioOut, VerificarEmailSchema,
+)
+from backend.services.email_service import enviar_confirmacion_email, enviar_restablecer_password
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +43,7 @@ def _iniciar_sesion(response: Response, usuario: Usuario):
         "nombre": usuario.nombre,
         "email": usuario.email,
         "es_admin": usuario.es_admin,
+        "pv": huella_password(usuario.password_hash),
     })
     _set_token_cookie(response, token)
 
@@ -116,4 +124,68 @@ def logout(response: Response):
 
 @router.get("/me", response_model=UsuarioOut)
 def obtener_perfil(usuario: Usuario = Depends(get_current_user)):
+    return usuario
+
+
+@router.put("/me", response_model=UsuarioOut)
+def actualizar_perfil(datos: PerfilUpdate, db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    usuario.nombre = datos.nombre
+    usuario.telefono = datos.telefono
+    db.commit()
+    db.refresh(usuario)
+    return usuario
+
+
+@router.post("/cambiar-password", response_model=UsuarioOut)
+def cambiar_password(
+    datos: CambiarPasswordSchema,
+    response: Response,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_current_user),
+    _=Depends(rate_limit_cambio_password),
+):
+    """Cambia la contraseña. Esta sesión sigue abierta; las de otros dispositivos se cierran."""
+    if not verify_password(datos.password_actual, usuario.password_hash):
+        raise HTTPException(status_code=400, detail="La contraseña actual no es correcta")
+    if verify_password(datos.password_nueva, usuario.password_hash):
+        raise HTTPException(status_code=400, detail="La nueva contraseña debe ser distinta de la actual")
+    usuario.password_hash = hash_password(datos.password_nueva)
+    db.commit()
+    db.refresh(usuario)
+    logger.info("Contraseña cambiada: %s", usuario.email)
+    _iniciar_sesion(response, usuario)
+    return usuario
+
+
+_MENSAJE_OLVIDE = {"mensaje": "Si el correo está registrado, te enviamos un enlace para crear una contraseña nueva."}
+
+
+@router.post("/olvide-password")
+def olvide_password(datos: OlvidePasswordSchema, db: Session = Depends(get_db), _=Depends(rate_limit_olvide)):
+    # Siempre la misma respuesta, para no revelar qué correos están registrados.
+    usuario = db.query(Usuario).filter(func.lower(Usuario.email) == datos.email.lower().strip()).first()
+    if usuario:
+        enviar_restablecer_password(usuario)
+    return _MENSAJE_OLVIDE
+
+
+@router.post("/restablecer-password", response_model=UsuarioOut)
+def restablecer_password(datos: RestablecerPasswordSchema, response: Response, db: Session = Depends(get_db)):
+    """Pone la contraseña nueva con el enlace del correo y deja la sesión iniciada."""
+    invalido = HTTPException(status_code=400, detail="El enlace no es válido, ya se usó o venció. Pide uno nuevo.")
+    payload = decode_reset_token(datos.token)
+    if payload is None:
+        raise invalido
+    usuario = db.query(Usuario).filter(Usuario.id == int(payload["sub"])).first()
+    # Si la contraseña ya cambió (por ejemplo, con este mismo enlace), la huella no coincide
+    if not usuario or payload.get("pv") != huella_password(usuario.password_hash):
+        raise invalido
+    usuario.password_hash = hash_password(datos.password)
+    if not usuario.email_verificado:  # quien abrió el enlace del correo demostró que es suyo
+        usuario.email_verificado = True
+        usuario.email_verificado_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(usuario)
+    logger.info("Contraseña restablecida: %s", usuario.email)
+    _iniciar_sesion(response, usuario)
     return usuario

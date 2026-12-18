@@ -1,93 +1,148 @@
 .perfil {
-  display: flex;
-  justify-content: center;
-  align-items: center;
   min-height: 80vh;
-  padding: 2rem;
+  padding: 100px 2rem 3rem;
 }
 
+.perfil-contenido {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0 0 1.2rem;
+  font-size: 2rem;
+}
+
+.accesos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.accesos a {
+  flex: 1 1 140px;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color 0.3s;
+}
+
+.accesos a:hover { border-color: var(--azul); }
+
 .perfil-card {
+  margin-bottom: 1.5rem;
+  padding: 1.6rem;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: 12px;
-  padding: 2.5rem;
-  max-width: 480px;
-  width: 100%;
 }
 
-.perfil-card h1 {
-  font-size: 1.8rem;
-  margin-bottom: 2rem;
-  text-align: center;
+.perfil-card h2 {
+  margin: 0 0 1.2rem;
+  font-size: 1.25rem;
 }
 
-.perfil-info {
+form {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
-  margin-bottom: 2rem;
+  gap: 1rem;
 }
 
 .campo {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.35rem;
 }
 
-.etiqueta {
-  font-size: 0.8rem;
-  text-transform: uppercase;
+.campo label {
+  font-size: 0.75rem;
+  font-weight: 600;
   letter-spacing: 1px;
+  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
-.valor {
-  font-size: 1.05rem;
+.campo input,
+.telefono {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.95rem;
+  outline: none;
 }
 
-.valor.rol {
-  color: var(--acento);
+.campo input:focus,
+.telefono:focus-within { border-color: var(--azul); }
+
+.campo input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.telefono {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.telefono span { color: var(--text-secondary); }
+
+.telefono input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.campo small {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.campo small a {
+  color: var(--azul);
   font-weight: 600;
 }
+
+.mensaje {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.mensaje.error { background: var(--error-suave); color: var(--error-texto); }
+.mensaje.exito { border: 1px solid var(--exito); background: var(--exito-suave); color: var(--exito); }
 
 .btn-principal {
-  display: block;
-  text-align: center;
-  padding: 0.7rem;
-  margin-bottom: 0.8rem;
-  border-radius: 8px;
+  align-self: flex-start;
+  padding: 0.75rem 1.4rem;
+  border: none;
+  border-radius: 6px;
   background: var(--acento-fondo);
   color: var(--sobre-color);
-  text-decoration: none;
-  font-weight: 600;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
   transition: background 0.3s;
 }
 
-.btn-principal:hover {
-  background: var(--acento-fondo-hover);
-}
-
-.btn-volver {
-  display: block;
-  text-align: center;
-  padding: 0.7rem;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  color: var(--text-primary);
-  text-decoration: none;
-  transition: border-color 0.3s;
-}
-
-.btn-volver:hover {
-  border-color: var(--acento);
-}
+.btn-principal:hover:not(:disabled) { background: var(--acento-fondo-hover); }
+.btn-principal:disabled { opacity: 0.6; cursor: not-allowed; }
 
 @media (max-width: 480px) {
-  .perfil-card {
-    padding: 1.5rem;
-  }
-
-  .perfil-card h1 {
-    font-size: 1.4rem;
-  }
+  .perfil { padding: 85px 1rem 2rem; }
+  .perfil-card { padding: 1.2rem; }
+  h1 { font-size: 1.6rem; }
+  .btn-principal { align-self: stretch; }
 }

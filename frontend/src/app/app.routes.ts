@@ -13,6 +13,8 @@ export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./pages/login/login').then(m => m.Login) },
   { path: 'registro', loadComponent: () => import('./pages/registro/registro').then(m => m.Registro) },
   { path: 'verificar-email', loadComponent: () => import('./pages/verificar-email/verificar-email').then(m => m.VerificarEmail) },
+  { path: 'olvide-password', loadComponent: () => import('./pages/olvide-password/olvide-password').then(m => m.OlvidePassword) },
+  { path: 'restablecer-password', loadComponent: () => import('./pages/restablecer-password/restablecer-password').then(m => m.RestablecerPassword) },
   { path: 'perfil', loadComponent: () => import('./pages/perfil/perfil').then(m => m.Perfil), canActivate: [authGuard] },
   { path: 'mis-cotizaciones', loadComponent: () => import('./pages/mis-cotizaciones/mis-cotizaciones').then(m => m.MisCotizaciones), canActivate: [authGuard] },
   { path: 'mis-pedidos', loadComponent: () => import('./pages/mis-pedidos/mis-pedidos').then(m => m.MisPedidos), canActivate: [authGuard] },
