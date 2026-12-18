@@ -1,0 +1,46 @@
+<main class="mis-cotizaciones">
+  <div class="encabezado">
+    <h1>Mis cotizaciones</h1>
+    <a routerLink="/cotizacion" class="btn-nueva">+ Nueva cotización</a>
+  </div>
+
+  @if (error()) {
+    <div class="error-mensaje">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <app-skeleton tipo="card-list" [cantidad]="2" />
+  } @else if (!error() && cotizaciones().length === 0) {
+    <div class="vacio">
+      <p>Aún no has solicitado ninguna cotización.</p>
+      <a routerLink="/cotizacion" class="btn-nueva">Solicitar mi primera cotización</a>
+    </div>
+  }
+
+  <div class="lista">
+    @for (c of cotizaciones(); track c.id) {
+      <article class="cotizacion-card" [class]="'estado-' + c.estado">
+        <div class="card-header">
+          <h2>#{{ c.id }} · {{ c.tipo_trabajo }}</h2>
+          <span class="estado-badge">{{ estado(c.estado).etiqueta }}</span>
+        </div>
+        <p class="estado-detalle">{{ estado(c.estado).detalle }}</p>
+        <p class="descripcion">{{ c.descripcion }}</p>
+        <dl class="datos">
+          <div><dt>Enviada</dt><dd>{{ c.created_at | date: 'dd/MM/yyyy, h:mm a' }}</dd></div>
+          <div><dt>Teléfono</dt><dd>{{ c.telefono }}</dd></div>
+          @if (c.direccion) {
+            <div><dt>Dirección</dt><dd>{{ c.direccion }}</dd></div>
+          }
+        </dl>
+      </article>
+    }
+  </div>
+
+  @if (!cargando() && cotizaciones().length > 0) {
+    <p class="ayuda">
+      ¿Tienes dudas sobre una solicitud?
+      <a href="https://wa.me/message/Q6T6K4GFTZP2D1" target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>
+    </p>
+  }
+</main>

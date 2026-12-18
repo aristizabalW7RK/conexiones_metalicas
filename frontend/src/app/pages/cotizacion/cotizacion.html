@@ -22,7 +22,10 @@
           <div class="error-mensaje">{{ error() }}</div>
         }
         @if (exitoso()) {
-          <div class="exito-mensaje">¡Cotización enviada con éxito! Te contactaremos pronto a {{ authService.usuario()!.email }}.</div>
+          <div class="exito-mensaje">
+            ¡Cotización enviada con éxito! Te enviamos una confirmación a {{ authService.usuario()!.email }} y te contactaremos pronto.
+            <a routerLink="/mis-cotizaciones">Ver mis cotizaciones →</a>
+          </div>
         }
         <div class="cotizacion-cuenta">
           Cotizando como <strong>{{ authService.usuario()!.nombre }}</strong> · {{ authService.usuario()!.email }}

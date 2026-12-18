@@ -50,6 +50,23 @@
   font-weight: 600;
 }
 
+.btn-principal {
+  display: block;
+  text-align: center;
+  padding: 0.7rem;
+  margin-bottom: 0.8rem;
+  border-radius: 8px;
+  background: var(--acento-fondo);
+  color: var(--sobre-color);
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+
+.btn-principal:hover {
+  background: var(--acento-fondo-hover);
+}
+
 .btn-volver {
   display: block;
   text-align: center;

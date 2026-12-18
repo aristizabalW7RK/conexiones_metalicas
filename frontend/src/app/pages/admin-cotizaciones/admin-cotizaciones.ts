@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { ApiService } from '../../services/api';
 import { SkeletonComponent } from '../../components/skeleton/skeleton';
+import { ESTADOS_COTIZACION, enlaceWhatsapp, etiquetaEstado } from '../../utils/estados-cotizacion';
 
 interface CotizacionAdmin {
   id: number;
@@ -28,6 +29,8 @@ export class AdminCotizaciones {
   cotizaciones = signal<CotizacionAdmin[]>([]);
   cargando = signal(false);
   error = signal('');
+  estados = ESTADOS_COTIZACION;
+  etiqueta = etiquetaEstado;
 
   constructor() {
     this.cargarCotizaciones();
@@ -45,6 +48,15 @@ export class AdminCotizaciones {
         this.cargando.set(false);
       },
     });
+  }
+
+  /** WhatsApp del cliente con un saludo listo para enviar. */
+  whatsapp(c: CotizacionAdmin) {
+    const nombre = c.nombre_cliente.trim().split(/\s+/)[0] ?? '';
+    return enlaceWhatsapp(
+      c.telefono,
+      `Hola ${nombre}, te escribimos de Conexiones Metálicas por tu solicitud de cotización #${c.id} de ${c.tipo_trabajo}.`,
+    );
   }
 
   cambiarEstado(id: number, estado: string) {

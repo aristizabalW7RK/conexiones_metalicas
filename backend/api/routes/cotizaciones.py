@@ -8,6 +8,7 @@ from backend.core.database import get_db
 from backend.core.deps import get_current_user, get_current_admin, get_usuario_verificado
 from backend.models.models import Categoria, Cotizacion, Favorito, Usuario
 from backend.schemas.schemas import CotizacionCreate, CotizacionOut, FavoritoOut
+from backend.services.email_service import enviar_aviso_cotizacion_admin, enviar_confirmacion_cotizacion
 
 router = APIRouter(tags=["Cotizaciones y Favoritos"])
 
@@ -46,7 +47,25 @@ def crear_cotizacion(
     db.add(cotizacion)
     db.commit()
     db.refresh(cotizacion)
+
+    # Los correos nunca hacen fallar la solicitud: si no salen, la cotización ya quedó guardada.
+    admins = [
+        email for (email,) in db.query(Usuario.email).filter(Usuario.es_admin.is_(True)).all()
+        if email.lower() != cotizacion.email.lower()
+    ]
+    enviar_aviso_cotizacion_admin(cotizacion, admins)
+    enviar_confirmacion_cotizacion(cotizacion)
     return cotizacion
+
+@router.get("/cotizaciones/mias", response_model=list[CotizacionOut])
+def mis_cotizaciones(db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    """Las cotizaciones del usuario con sesión iniciada, de la más reciente a la más antigua."""
+    return (
+        db.query(Cotizacion)
+        .filter(Cotizacion.usuario_id == usuario.id)
+        .order_by(Cotizacion.created_at.desc(), Cotizacion.id.desc())
+        .all()
+    )
 
 @router.get("/cotizaciones", response_model=list[CotizacionOut])
 def listar_cotizaciones(estado: str | None = None, db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_admin)):

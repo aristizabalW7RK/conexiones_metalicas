@@ -153,3 +153,81 @@ class TestFavoritos:
     def test_eliminar_favorito_no_existe(self, client, auth_headers):
         response = client.delete("/api/usuarios/1/favoritos/999", headers=auth_headers)
         assert response.status_code == 404
+
+
+@pytest.fixture
+def correos(monkeypatch):
+    """Captura los correos en lugar de enviarlos."""
+    enviados = []
+
+    def capturar(destinatario, asunto, texto, html, responder_a=None):
+        enviados.append({"para": destinatario, "asunto": asunto, "texto": texto, "html": html, "responder_a": responder_a})
+        return True
+
+    monkeypatch.setattr("backend.services.email_service.enviar_correo", capturar)
+    return enviados
+
+
+class TestCorreosDeCotizacion:
+    def test_avisa_al_admin_y_confirma_al_cliente(self, client, admin_data, auth_data, correos):
+        _crear_categoria(client, admin_data["headers"])
+        resp = client.post("/api/cotizaciones", json=_cotizacion(direccion="Calle 10 # 5-20"), headers=auth_data["headers"])
+        assert resp.status_code == 201
+        numero = resp.json()["id"]
+
+        aviso = next(c for c in correos if c["para"] == "admin@test.com")
+        assert f"#{numero}" in aviso["asunto"] and "Rejas" in aviso["asunto"]
+        assert aviso["responder_a"] == "normal@test.com"
+        assert "https://wa.me/573001234567?text=" in aviso["texto"]
+        assert "/admin/cotizaciones" in aviso["texto"]
+        assert "Calle 10 # 5-20" in aviso["texto"]
+
+        confirmacion = next(c for c in correos if c["para"] == "normal@test.com")
+        assert f"#{numero}" in confirmacion["asunto"]
+        assert "/mis-cotizaciones" in confirmacion["texto"]
+        assert "+573001234567" in confirmacion["texto"]
+        assert len(correos) == 2
+
+    def test_escapa_el_html_de_la_descripcion(self, client, admin_data, auth_data, correos):
+        _crear_categoria(client, admin_data["headers"])
+        client.post("/api/cotizaciones", json=_cotizacion(descripcion="<script>alert(1)</script> reja grande"),
+                    headers=auth_data["headers"])
+        for correo in correos:
+            assert "<script>" not in correo["html"]
+            assert "&lt;script&gt;" in correo["html"]
+
+    def test_si_falla_el_correo_la_cotizacion_igual_se_guarda(self, client, admin_data, auth_data, monkeypatch):
+        _crear_categoria(client, admin_data["headers"])
+        monkeypatch.setattr("backend.services.email_service.enviar_correo", lambda *a, **k: False)
+        resp = client.post("/api/cotizaciones", json=_cotizacion(), headers=auth_data["headers"])
+        assert resp.status_code == 201
+
+
+class TestMisCotizaciones:
+    def test_solo_ve_las_propias_de_la_mas_reciente_a_la_mas_antigua(self, client, admin_data, auth_data):
+        _crear_categoria(client, admin_data["headers"])
+        otro = _crear_sesion(client, "Otra Persona", "otra@test.com")
+        primera = client.post("/api/cotizaciones", json=_cotizacion(), headers=auth_data["headers"]).json()
+        segunda = client.post("/api/cotizaciones", json=_cotizacion(descripcion="Segunda solicitud de reja"),
+                              headers=auth_data["headers"]).json()
+        client.post("/api/cotizaciones", json=_cotizacion(), headers=otro["headers"])
+
+        resp = client.get("/api/cotizaciones/mias", headers=auth_data["headers"])
+        assert resp.status_code == 200
+        assert [c["id"] for c in resp.json()] == [segunda["id"], primera["id"]]
+
+    def test_ve_el_estado_que_pone_el_admin(self, client, admin_data, auth_data):
+        _crear_categoria(client, admin_data["headers"])
+        cot = client.post("/api/cotizaciones", json=_cotizacion(), headers=auth_data["headers"]).json()
+        client.patch(f"/api/cotizaciones/{cot['id']}/estado?estado=en_revision", headers=admin_data["headers"])
+        resp = client.get("/api/cotizaciones/mias", headers=auth_data["headers"])
+        assert resp.json()[0]["estado"] == "en_revision"
+
+    def test_sin_cotizaciones_devuelve_lista_vacia(self, client, auth_data):
+        resp = client.get("/api/cotizaciones/mias", headers=auth_data["headers"])
+        assert resp.status_code == 200
+        assert resp.json() == []
+
+    def test_sin_sesion(self, client):
+        client.cookies.clear()
+        assert client.get("/api/cotizaciones/mias").status_code == 401

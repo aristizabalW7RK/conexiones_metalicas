@@ -27,6 +27,7 @@
         @if (usuarioDesplegado()) {
           <ul class="dropdown-menu">
             <li><a routerLink="/perfil" (click)="usuarioDesplegado.set(false)">Mi Perfil</a></li>
+            <li><a routerLink="/mis-cotizaciones" (click)="usuarioDesplegado.set(false)">Mis cotizaciones</a></li>
             <li><a (click)="logout()">Cerrar Sesión</a></li>
           </ul>
         }
@@ -77,6 +78,7 @@
           <li><a routerLink="/admin" routerLinkActive="active" (click)="toggleMenu()">Admin</a></li>
         }
         <li><a routerLink="/perfil" routerLinkActive="active" (click)="toggleMenu()">Mi Perfil</a></li>
+        <li><a routerLink="/mis-cotizaciones" routerLinkActive="active" (click)="toggleMenu()">Mis cotizaciones</a></li>
         <li><a (click)="logout(); toggleMenu()">Cerrar Sesión</a></li>
       } @else {
         <li><a routerLink="/login" routerLinkActive="active" (click)="toggleMenu()">Ingresar</a></li>

@@ -17,6 +17,7 @@ export interface CotizacionResponse {
   tipo_trabajo: string;
   descripcion: string;
   direccion: string | null;
+  usuario_id: number | null;
   estado: string;
   created_at: string;
 }
@@ -27,5 +28,10 @@ export class CotizacionService {
 
   crear(datos: CotizacionData) {
     return this.api.post<CotizacionResponse>('/api/cotizaciones', datos);
+  }
+
+  /** Las cotizaciones de la cuenta con sesión iniciada. */
+  mias() {
+    return this.api.get<CotizacionResponse[]>('/api/cotizaciones/mias');
   }
 }

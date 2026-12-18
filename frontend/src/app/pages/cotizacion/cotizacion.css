@@ -178,6 +178,13 @@ form {
   border-radius: 4px;
 }
 
+.exito-mensaje a {
+  display: inline-block;
+  margin-top: 0.4rem;
+  color: var(--exito);
+  font-weight: 600;
+}
+
 .input-phone {
   display: flex;
   align-items: center;

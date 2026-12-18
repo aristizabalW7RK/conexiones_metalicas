@@ -73,7 +73,6 @@
   border-radius: 12px;
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
-  text-transform: capitalize;
 }
 
 .card-body p {
@@ -87,10 +86,45 @@
   margin-top: 0.5rem;
 }
 
+.card-body a {
+  color: var(--azul);
+}
+
 .card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
   margin-top: 0.8rem;
   padding-top: 0.8rem;
   border-top: 1px solid var(--border-color);
+}
+
+.btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid var(--exito);
+  color: var(--exito);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+
+.btn-whatsapp:hover {
+  background: var(--exito-suave);
+}
+
+.estado-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
 }
 
 .card-actions select {
@@ -115,4 +149,9 @@
     flex-direction: column;
     gap: 0.5rem;
   }
+}
+
+.card-body .descripcion {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }

@@ -1,0 +1,157 @@
+.mis-cotizaciones {
+  padding: 100px 2rem 3rem;
+  max-width: 800px;
+  margin: 0 auto;
+  min-height: 70vh;
+}
+
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+
+.encabezado h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.btn-nueva {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  border-radius: 6px;
+  background: var(--acento-fondo);
+  color: var(--sobre-color);
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+
+.btn-nueva:hover {
+  background: var(--acento-fondo-hover);
+}
+
+.error-mensaje {
+  background: var(--error-suave);
+  color: var(--error-texto);
+  padding: 0.7rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+
+.vacio {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-secondary);
+}
+
+.vacio p {
+  margin-bottom: 1.5rem;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cotizacion-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.2rem 1.4rem;
+}
+
+.cotizacion-card.estado-nueva { border-left-color: var(--azul); }
+.cotizacion-card.estado-en_revision { border-left-color: var(--aviso); }
+.cotizacion-card.estado-respondida { border-left-color: var(--exito); }
+.cotizacion-card.estado-cerrada { border-left-color: var(--neutro); }
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.card-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.estado-badge {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.2rem 0.7rem;
+  border-radius: 12px;
+  border: 1px solid currentColor;
+}
+
+.estado-nueva .estado-badge { color: var(--azul); }
+.estado-en_revision .estado-badge { color: var(--aviso); }
+.estado-respondida .estado-badge { color: var(--exito); }
+.estado-cerrada .estado-badge { color: var(--neutro); }
+
+.estado-detalle {
+  margin: 0.4rem 0 0.9rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.descripcion {
+  margin: 0 0 0.9rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.8rem;
+  margin: 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.85rem;
+}
+
+.datos dt {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.datos dd {
+  margin: 0.1rem 0 0;
+}
+
+.ayuda {
+  margin-top: 2rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.ayuda a {
+  color: var(--azul);
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .mis-cotizaciones {
+    padding: 90px 1rem 2rem;
+  }
+
+  .encabezado h1 {
+    font-size: 1.5rem;
+  }
+
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

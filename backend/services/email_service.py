@@ -9,17 +9,20 @@ import smtplib
 import ssl
 from email.message import EmailMessage
 from email.utils import formataddr, parseaddr
+from urllib.parse import quote
 
 from backend.core.config import settings
 from backend.core.security import create_email_token
-from backend.models.models import Usuario
+from backend.models.models import Cotizacion, Usuario
 
 logger = logging.getLogger(__name__)
 
 NOMBRE_MARCA = "Conexiones Metálicas"
 
 
-def enviar_correo(destinatario: str, asunto: str, texto: str, html_cuerpo: str) -> bool:
+def enviar_correo(
+    destinatario: str, asunto: str, texto: str, html_cuerpo: str, responder_a: str | None = None
+) -> bool:
     """Envía un correo. Devuelve False si no se pudo (nunca lanza excepción)."""
     if not settings.usa_smtp:
         logger.warning("SMTP no configurado. Correo NO enviado a %s | %s\n%s", destinatario, asunto, texto)
@@ -31,6 +34,8 @@ def enviar_correo(destinatario: str, asunto: str, texto: str, html_cuerpo: str) 
     msg["Subject"] = asunto
     msg["From"] = formataddr((nombre or NOMBRE_MARCA, direccion))
     msg["To"] = destinatario
+    if responder_a:
+        msg["Reply-To"] = responder_a
     msg.set_content(texto)
     msg.add_alternative(html_cuerpo, subtype="html")
 
@@ -52,7 +57,9 @@ def enviar_correo(destinatario: str, asunto: str, texto: str, html_cuerpo: str) 
         return False
 
 
-def _plantilla(titulo: str, parrafos: list[str], boton_texto: str, boton_url: str, nota: str) -> str:
+def _plantilla(
+    titulo: str, parrafos: list[str], boton_texto: str, boton_url: str, nota: str, extra_html: str = ""
+) -> str:
     logo = f"{settings.url_frontend}/logos/logo-email.png"
     cuerpo = "".join(
         f'<p style="margin:0 0 16px;font-size:16px;line-height:1.5;color:#3d4555;">{p}</p>' for p in parrafos
@@ -69,6 +76,7 @@ def _plantilla(titulo: str, parrafos: list[str], boton_texto: str, boton_url: st
   <tr><td style="padding:32px 28px 8px;">
     <h1 style="margin:0 0 16px;font-size:22px;color:#141a26;">{titulo}</h1>
     {cuerpo}
+    {extra_html}
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0;"><tr><td style="background:#b71a1e;border-radius:4px;">
       <a href="{boton_url}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;">{boton_texto}</a>
     </td></tr></table>
@@ -107,3 +115,105 @@ def enviar_confirmacion_email(usuario: Usuario) -> bool:
         nota=f"El enlace vence en {horas} horas. Si no creaste esta cuenta, ignora este mensaje.",
     )
     return enviar_correo(usuario.email, asunto, texto, cuerpo)
+
+
+# --- Cotizaciones ---
+
+def enlace_whatsapp(telefono: str, mensaje: str = "") -> str:
+    """wa.me con el número en formato internacional sin '+' y un mensaje opcional."""
+    numero = "".join(c for c in telefono if c.isdigit())
+    return f"https://wa.me/{numero}" + (f"?text={quote(mensaje)}" if mensaje else "")
+
+
+def _tabla_cotizacion(c: Cotizacion, incluir_contacto: bool) -> str:
+    filas = []
+    if incluir_contacto:
+        filas += [("Cliente", c.nombre_cliente), ("Correo", c.email), ("Teléfono", c.telefono)]
+    filas.append(("Trabajo", c.tipo_trabajo))
+    if c.direccion:
+        filas.append(("Dirección", c.direccion))
+    filas.append(("Descripción", c.descripcion))
+    celdas = "".join(
+        f'<tr><td style="padding:8px 12px 8px 0;font-size:14px;color:#6b7485;vertical-align:top;white-space:nowrap;">{k}</td>'
+        f'<td style="padding:8px 0;font-size:14px;color:#141a26;white-space:pre-line;">{html.escape(v)}</td></tr>'
+        for k, v in filas
+    )
+    return (
+        '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" '
+        'style="margin:0 0 8px;border-top:1px solid #e3e6eb;border-bottom:1px solid #e3e6eb;">'
+        f"{celdas}</table>"
+    )
+
+
+def _texto_cotizacion(c: Cotizacion, incluir_contacto: bool) -> str:
+    lineas = []
+    if incluir_contacto:
+        lineas += [f"Cliente: {c.nombre_cliente}", f"Correo: {c.email}", f"Teléfono: {c.telefono}"]
+    lineas.append(f"Trabajo: {c.tipo_trabajo}")
+    if c.direccion:
+        lineas.append(f"Dirección: {c.direccion}")
+    lineas.append(f"Descripción:\n{c.descripcion}")
+    return "\n".join(lineas)
+
+
+def _primer_nombre(nombre: str) -> str:
+    return nombre.split()[0] if nombre and nombre.split() else ""
+
+
+def enviar_aviso_cotizacion_admin(c: Cotizacion, destinatarios: list[str]) -> None:
+    """Avisa a los administradores que llegó una cotización. Responder al correo le escribe al cliente."""
+    panel = f"{settings.url_frontend}/admin/cotizaciones"
+    whatsapp = enlace_whatsapp(
+        c.telefono,
+        f"Hola {_primer_nombre(c.nombre_cliente)}, te escribimos de {NOMBRE_MARCA} "
+        f"por tu solicitud de cotización de {c.tipo_trabajo}.",
+    )
+    asunto = f"Nueva cotización #{c.id}: {c.tipo_trabajo} — {c.nombre_cliente}"
+    texto = (
+        f"Llegó una nueva solicitud de cotización (#{c.id}).\n\n"
+        f"{_texto_cotizacion(c, incluir_contacto=True)}\n\n"
+        f"Escribirle por WhatsApp: {whatsapp}\n"
+        f"Ver en el panel: {panel}\n\n"
+        "Si respondes este correo, la respuesta le llega al cliente."
+    )
+    extra = (
+        _tabla_cotizacion(c, incluir_contacto=True)
+        + f'<p style="margin:16px 0 0;font-size:15px;"><a href="{whatsapp}" '
+        'style="color:#1f8a4c;font-weight:bold;text-decoration:none;">Escribirle por WhatsApp →</a></p>'
+    )
+    cuerpo = _plantilla(
+        titulo=f"Nueva cotización #{c.id}",
+        parrafos=[f"<strong>{html.escape(c.nombre_cliente)}</strong> solicitó una cotización de "
+                  f"<strong>{html.escape(c.tipo_trabajo)}</strong>."],
+        boton_texto="Ver en el panel",
+        boton_url=panel,
+        nota="Si respondes este correo, la respuesta le llega directamente al cliente.",
+        extra_html=extra,
+    )
+    for destinatario in destinatarios:
+        enviar_correo(destinatario, asunto, texto, cuerpo, responder_a=c.email)
+
+
+def enviar_confirmacion_cotizacion(c: Cotizacion) -> bool:
+    """Le confirma al cliente que recibimos su solicitud."""
+    enlace = f"{settings.url_frontend}/mis-cotizaciones"
+    nombre = html.escape(_primer_nombre(c.nombre_cliente))
+    asunto = f"Recibimos tu solicitud #{c.id} — {NOMBRE_MARCA}"
+    texto = (
+        f"Hola {_primer_nombre(c.nombre_cliente)},\n\n"
+        f"Recibimos tu solicitud de cotización #{c.id}. Te contactaremos pronto al {c.telefono} o a este correo.\n\n"
+        f"{_texto_cotizacion(c, incluir_contacto=False)}\n\n"
+        f"Puedes ver el estado de tus solicitudes aquí: {enlace}"
+    )
+    cuerpo = _plantilla(
+        titulo=f"¡Gracias, {nombre}!",
+        parrafos=[
+            f"Recibimos tu solicitud de cotización <strong>#{c.id}</strong>.",
+            f"Te contactaremos pronto al <strong>{html.escape(c.telefono)}</strong> o a este correo.",
+        ],
+        boton_texto="Ver mis cotizaciones",
+        boton_url=enlace,
+        nota="Si no hiciste esta solicitud, ignora este mensaje o respóndelo para avisarnos.",
+        extra_html=_tabla_cotizacion(c, incluir_contacto=False),
+    )
+    return enviar_correo(c.email, asunto, texto, cuerpo)
