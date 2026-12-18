@@ -37,11 +37,11 @@
           </div>
           <div class="form-group">
             <label>Precio *</label>
-            <input type="number" step="0.01" [(ngModel)]="precio" name="precio" required (keydown)="error.set('')">
+            <input type="number" min="1" step="1" [(ngModel)]="precio" name="precio" required (keydown)="error.set('')">
           </div>
           <div class="form-group">
             <label>Stock</label>
-            <input type="number" [(ngModel)]="stock" name="stock">
+            <input type="number" min="0" step="1" [(ngModel)]="stock" name="stock">
           </div>
         </div>
         <div class="form-group checkbox-group">
@@ -67,15 +67,15 @@
       @if (productoIdImagen()) {
         <div class="imagen-upload">
           <h3>Imágenes del producto</h3>
+          <p class="ayuda-imagenes">Puedes elegir varias a la vez. La primera queda como portada; luego puedes cambiarla con ★.</p>
           @if (imagenError()) {
             <div class="error-mensaje">{{ imagenError() }}</div>
           }
-          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="onImagenSeleccionada($event)">
-          @if (imagenFile) {
-            <button class="btn-subir" (click)="subirImagen(productoIdImagen()!)">
-              Subir Imagen
-            </button>
-          }
+          <label class="btn-subir" [class.deshabilitado]="subiendo()">
+            {{ subiendo() ? 'Subiendo ' + subiendo() + '…' : '+ Agregar imágenes' }}
+            <input #archivos type="file" accept="image/jpeg,image/png,image/webp" multiple hidden
+              [disabled]="!!subiendo()" (change)="subirImagenes(productoIdImagen()!, archivos)">
+          </label>
         </div>
       }
     </section>
@@ -92,19 +92,22 @@
           @for (p of productos(); track p.id) {
           <div class="producto-item" [class.editando]="productoEditando()?.id === p.id">
             <div class="producto-imagenes">
-              @if (p.imagenes.length > 0) {
-                @for (img of p.imagenes; track img.id) {
-                  <div class="producto-thumb-wrapper">
-                    <img [src]="img.url" [alt]="p.nombre" class="producto-thumb">
-                    <button class="btn-img-eliminar" (click)="eliminarImagen(p.id, img.id)" title="Eliminar imagen">✕</button>
-                  </div>
-                }
+              @for (img of ordenadas(p); track img.id) {
+                <div class="producto-thumb-wrapper" [class.portada]="img.es_portada || img.url === p.imagen_url">
+                  <img [src]="img.url" [alt]="p.nombre" class="producto-thumb">
+                  @if (img.es_portada || img.url === p.imagen_url) {
+                    <span class="badge-portada" title="Portada">★</span>
+                  } @else {
+                    <button class="btn-img-portada" (click)="marcarPortada(p.id, img.id)" title="Usar como portada">☆</button>
+                  }
+                  <button class="btn-img-eliminar" (click)="eliminarImagen(p.id, img.id)" title="Eliminar imagen">✕</button>
+                </div>
               }
             </div>
             <div class="producto-info">
               <strong>{{ p.nombre }}</strong>
               <span class="ref">{{ p.referencia }}</span>
-              <span class="precio">${{ p.precio }}</span>
+              <span class="precio">{{ pesos(p.precio) }}</span>
               <span class="stock" [class.agotado]="p.stock === 0">Stock: {{ p.stock }}</span>
             </div>
             <div class="producto-item-acciones">

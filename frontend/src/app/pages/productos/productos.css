@@ -85,6 +85,9 @@
 }
 
 .producto-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 4px;
@@ -98,6 +101,8 @@
 }
 
 .producto-imagen-wrapper {
+  position: relative;
+  display: block;
   width: 100%;
   aspect-ratio: 4/3;
   overflow: hidden;
@@ -120,7 +125,89 @@
   color: var(--text-secondary);
 }
 
+.producto-imagen {
+  transition: transform 0.4s ease;
+}
+
+.producto-card:hover .producto-imagen {
+  transform: scale(1.04);
+}
+
+.producto-num-fotos {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.btn-corazon {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 2.3rem;
+  height: 2.3rem;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.btn-corazon:hover { transform: scale(1.1); background: rgba(0, 0, 0, 0.75); }
+.btn-corazon.guardado { color: #ff5a5f; }
+
+.producto-nombre a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.producto-nombre a:hover { color: var(--azul); }
+
+.producto-acciones {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.btn-ver,
+.btn-agregar {
+  flex: 1;
+  padding: 0.6rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.3s, border-color 0.3s;
+}
+
+.btn-ver {
+  border: 1px solid var(--azul);
+  color: var(--azul);
+  background: none;
+}
+
+.btn-ver:hover { background: var(--azul-suave); }
+
+.btn-agregar {
+  border: none;
+  background: var(--acento-fondo);
+  color: var(--sobre-color);
+}
+
+.btn-agregar:hover:not(:disabled) { background: var(--acento-fondo-hover); }
+.btn-agregar:disabled { opacity: 0.55; cursor: not-allowed; }
+
 .producto-info {
+  flex: 1;
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
@@ -150,6 +237,7 @@
 }
 
 .producto-footer {
+  margin-top: auto !important;
   display: flex;
   justify-content: space-between;
   align-items: center;

@@ -1,0 +1,81 @@
+<main class="mis-pedidos">
+  <div class="encabezado">
+    <h1>Mis pedidos</h1>
+    <a routerLink="/productos" class="btn-nuevo">Seguir comprando</a>
+  </div>
+
+  @if (nuevo) {
+    <div class="exito" role="status">
+      <strong>¡Recibimos tu pedido #{{ nuevo }}!</strong>
+      Te enviamos una confirmación por correo y te escribiremos por WhatsApp para coordinar el pago y la entrega.
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <app-skeleton tipo="card-list" [cantidad]="2" />
+  } @else if (!error() && pedidos().length === 0) {
+    <div class="vacio">
+      <p>Aún no has hecho ningún pedido.</p>
+      <a routerLink="/productos" class="btn-nuevo">Ver productos</a>
+    </div>
+  }
+
+  <div class="lista">
+    @for (p of pedidos(); track p.id) {
+      <article class="pedido" [class]="'estado-' + p.estado" [class.destacado]="p.id === nuevo">
+        <div class="pedido-header">
+          <div>
+            <h2>Pedido #{{ p.id }}</h2>
+            <span class="fecha">{{ p.created_at | date: 'dd/MM/yyyy, h:mm a' }}</span>
+          </div>
+          <span class="estado-badge">{{ estado(p.estado).etiqueta }}</span>
+        </div>
+        <p class="estado-detalle">{{ estado(p.estado).detalle }}</p>
+
+        <ul class="items">
+          @for (i of p.items; track i.id) {
+            <li>
+              <span class="item-foto">
+                @if (i.imagen_url) { <img [src]="i.imagen_url" alt="" loading="lazy" /> } @else { 📦 }
+              </span>
+              <span class="item-nombre">
+                @if (i.producto_id) {
+                  <a [routerLink]="['/productos', i.producto_id]">{{ i.nombre }}</a>
+                } @else {
+                  {{ i.nombre }}
+                }
+                <small>{{ i.cantidad }} × {{ pesos(i.precio_unitario) }}</small>
+              </span>
+              <span class="item-subtotal">{{ subtotal(i.precio_unitario, i.cantidad) }}</span>
+            </li>
+          }
+        </ul>
+
+        <div class="pie">
+          <div class="entrega">
+            <span>{{ entregas[p.entrega] || p.entrega }}</span>
+            @if (p.direccion) { <span>{{ p.direccion }}</span> }
+          </div>
+          <div class="total">Total <strong>{{ pesos(p.total) }}</strong></div>
+        </div>
+
+        @if (p.estado === 'pendiente') {
+          <div class="acciones">
+            <button type="button" class="btn-cancelar" (click)="cancelar(p)">Cancelar pedido</button>
+          </div>
+        }
+      </article>
+    }
+  </div>
+
+  @if (!cargando() && pedidos().length > 0) {
+    <p class="ayuda">
+      ¿Dudas sobre un pedido?
+      <a href="https://wa.me/message/Q6T6K4GFTZP2D1" target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>
+    </p>
+  }
+</main>

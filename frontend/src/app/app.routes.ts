@@ -1,34 +1,25 @@
 import { Routes } from '@angular/router';
 import { Inicio } from './pages/inicio/inicio';
-import { Portafolio } from './pages/portafolio/portafolio';
-import { Productos } from './pages/productos/productos';
-import { Cotizacion } from './pages/cotizacion/cotizacion';
-import { Login } from './pages/login/login';
-import { Registro } from './pages/registro/registro';
-import { Perfil } from './pages/perfil/perfil';
-import { Admin } from './pages/admin/admin';
-import { AdminProductos } from './pages/admin-productos/admin-productos';
-import { AdminPortafolio } from './pages/admin-portafolio/admin-portafolio';
-import { AdminCotizaciones } from './pages/admin-cotizaciones/admin-cotizaciones';
-import { NoEncontrado } from './pages/no-encontrado/no-encontrado';
-import { MisCotizaciones } from './pages/mis-cotizaciones/mis-cotizaciones';
-import { VerificarEmail } from './pages/verificar-email/verificar-email';
 import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
   { path: '', component: Inicio },
-  { path: 'portafolio', component: Portafolio },
-  { path: 'productos', component: Productos },
-  { path: 'cotizacion', component: Cotizacion },
-  { path: 'login', component: Login },
-  { path: 'registro', component: Registro },
-  { path: 'verificar-email', component: VerificarEmail },
-  { path: 'perfil', component: Perfil, canActivate: [authGuard] },
-  { path: 'mis-cotizaciones', component: MisCotizaciones, canActivate: [authGuard] },
-  { path: 'admin', component: Admin, canActivate: [adminGuard] },
-  { path: 'admin/productos', component: AdminProductos, canActivate: [adminGuard] },
-  { path: 'admin/portafolio', component: AdminPortafolio, canActivate: [adminGuard] },
-  { path: 'admin/cotizaciones', component: AdminCotizaciones, canActivate: [adminGuard] },
-  { path: '**', component: NoEncontrado }
+  { path: 'portafolio', loadComponent: () => import('./pages/portafolio/portafolio').then(m => m.Portafolio) },
+  { path: 'productos', loadComponent: () => import('./pages/productos/productos').then(m => m.Productos) },
+  { path: 'productos/:id', loadComponent: () => import('./pages/producto-detalle/producto-detalle').then(m => m.ProductoDetalle) },
+  { path: 'carrito', loadComponent: () => import('./pages/carrito/carrito').then(m => m.Carrito) },
+  { path: 'cotizacion', loadComponent: () => import('./pages/cotizacion/cotizacion').then(m => m.Cotizacion) },
+  { path: 'login', loadComponent: () => import('./pages/login/login').then(m => m.Login) },
+  { path: 'registro', loadComponent: () => import('./pages/registro/registro').then(m => m.Registro) },
+  { path: 'verificar-email', loadComponent: () => import('./pages/verificar-email/verificar-email').then(m => m.VerificarEmail) },
+  { path: 'perfil', loadComponent: () => import('./pages/perfil/perfil').then(m => m.Perfil), canActivate: [authGuard] },
+  { path: 'mis-cotizaciones', loadComponent: () => import('./pages/mis-cotizaciones/mis-cotizaciones').then(m => m.MisCotizaciones), canActivate: [authGuard] },
+  { path: 'mis-pedidos', loadComponent: () => import('./pages/mis-pedidos/mis-pedidos').then(m => m.MisPedidos), canActivate: [authGuard] },
+  { path: 'admin', loadComponent: () => import('./pages/admin/admin').then(m => m.Admin), canActivate: [adminGuard] },
+  { path: 'admin/productos', loadComponent: () => import('./pages/admin-productos/admin-productos').then(m => m.AdminProductos), canActivate: [adminGuard] },
+  { path: 'admin/portafolio', loadComponent: () => import('./pages/admin-portafolio/admin-portafolio').then(m => m.AdminPortafolio), canActivate: [adminGuard] },
+  { path: 'admin/cotizaciones', loadComponent: () => import('./pages/admin-cotizaciones/admin-cotizaciones').then(m => m.AdminCotizaciones), canActivate: [adminGuard] },
+  { path: 'admin/pedidos', loadComponent: () => import('./pages/admin-pedidos/admin-pedidos').then(m => m.AdminPedidos), canActivate: [adminGuard] },
+  { path: '**', loadComponent: () => import('./pages/no-encontrado/no-encontrado').then(m => m.NoEncontrado) }
 ];

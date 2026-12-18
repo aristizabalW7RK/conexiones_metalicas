@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from backend.api.routes import auth, cotizaciones, portafolio, productos
+from backend.api.routes import auth, cotizaciones, pedidos, portafolio, productos
 from backend.core.config import settings
 
 # El esquema lo gestiona Alembic (alembic upgrade head) y los datos iniciales el seed
@@ -42,6 +42,7 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(portafolio.router, prefix="/api")
 app.include_router(productos.router, prefix="/api")
 app.include_router(cotizaciones.router, prefix="/api")
+app.include_router(pedidos.router, prefix="/api")
 
 
 @app.get("/api/health")

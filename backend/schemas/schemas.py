@@ -1,8 +1,8 @@
 import re
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Optional
+from typing import Literal, Optional
 
 # --- Usuario ---
 class UsuarioCreate(BaseModel):
@@ -114,12 +114,20 @@ class ImagenProductoOut(BaseModel):
 
 # --- Producto ---
 class ProductoCreate(BaseModel):
-    nombre: str
-    descripcion: Optional[str] = None
-    referencia: Optional[str] = None
-    precio: Decimal
-    stock: int = 0
+    nombre: str = Field(min_length=1, max_length=200)
+    descripcion: Optional[str] = Field(default=None, max_length=5000)
+    referencia: Optional[str] = Field(default=None, max_length=100)
+    precio: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    stock: int = Field(default=0, ge=0, le=1_000_000)
     disponible: bool = True
+
+    @field_validator("nombre")
+    @classmethod
+    def nombre_no_vacio(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if not v:
+            raise ValueError("El nombre es obligatorio")
+        return v
 
 class ProductoOut(ProductoCreate):
     id: int
@@ -165,3 +173,66 @@ class FavoritoOut(BaseModel):
     producto: ProductoOut
     created_at: datetime
     model_config = ConfigDict(from_attributes=True)
+
+
+# --- Pedido ---
+EntregaPedido = Literal["domicilio", "recoger"]
+EstadoPedido = Literal["pendiente", "confirmado", "pagado", "enviado", "entregado", "cancelado"]
+
+
+class PedidoItemIn(BaseModel):
+    producto_id: int
+    cantidad: int = Field(ge=1, le=999)
+
+
+class PedidoCreate(BaseModel):
+    """Lo que envía el cliente. Precios, nombre y email los pone el servidor."""
+    items: list[PedidoItemIn] = Field(min_length=1, max_length=50)
+    telefono: str
+    entrega: EntregaPedido
+    direccion: Optional[str] = Field(default=None, max_length=300)
+    notas: Optional[str] = Field(default=None, max_length=1000)
+
+    _telefono = field_validator("telefono")(CotizacionCreate.telefono_colombiano.__func__)
+
+    @field_validator("direccion", "notas")
+    @classmethod
+    def limpiar(cls, v: Optional[str]) -> Optional[str]:
+        return (v or "").strip() or None
+
+    @model_validator(mode="after")
+    def direccion_si_es_domicilio(self):
+        if self.entrega == "domicilio" and not self.direccion:
+            raise ValueError("Escribe la dirección de entrega")
+        return self
+
+
+class PedidoItemOut(BaseModel):
+    id: int
+    producto_id: Optional[int] = None
+    nombre: str
+    referencia: Optional[str] = None
+    imagen_url: Optional[str] = None
+    precio_unitario: Decimal
+    cantidad: int
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PedidoOut(BaseModel):
+    id: int
+    usuario_id: Optional[int] = None
+    nombre_cliente: str
+    email: str
+    telefono: str
+    entrega: str
+    direccion: Optional[str] = None
+    notas: Optional[str] = None
+    total: Decimal
+    estado: str
+    created_at: datetime
+    items: list[PedidoItemOut]
+    model_config = ConfigDict(from_attributes=True)
+
+
+class EstadoPedidoUpdate(BaseModel):
+    estado: EstadoPedido

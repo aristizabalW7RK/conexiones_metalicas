@@ -1,8 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api';
-import { ProductoService, Producto } from '../../services/productos';
+import { ProductoService, Producto, imagenesOrdenadas } from '../../services/productos';
+import { formatearPesos, mensajeError } from '../../utils/formato';
 import { SkeletonComponent } from '../../components/skeleton/skeleton';
 
 @Component({
@@ -29,9 +31,12 @@ export class AdminProductos {
   exitoso = signal('');
   productoEditando = signal<Producto | null>(null);
 
-  imagenFile: File | null = null;
   productoIdImagen = signal<number | null>(null);
   imagenError = signal('');
+  /** Texto de progreso, p. ej. "2 de 5"; vacío si no se está subiendo nada */
+  subiendo = signal('');
+  pesos = formatearPesos;
+  ordenadas = imagenesOrdenadas;
 
   constructor() {
     this.cargarProductos();
@@ -52,8 +57,16 @@ export class AdminProductos {
   }
 
   crearProducto() {
-    if (!this.nombre() || this.precio() === null) {
+    if (!this.nombre().trim() || this.precio() === null) {
       this.error.set('Nombre y precio son obligatorios');
+      return;
+    }
+    if (Number(this.precio()) <= 0) {
+      this.error.set('El precio debe ser mayor que 0');
+      return;
+    }
+    if ((this.stock() || 0) < 0) {
+      this.error.set('El stock no puede ser negativo');
       return;
     }
     this.cargando.set(true);
@@ -77,7 +90,7 @@ export class AdminProductos {
           this.cargarProductos();
         },
         error: err => {
-          this.error.set(err.error?.detail || 'Error al actualizar producto');
+          this.error.set(mensajeError(err, 'Error al actualizar producto'));
           this.cargando.set(false);
         },
       });
@@ -103,7 +116,7 @@ export class AdminProductos {
           this.cargarProductos();
         },
         error: err => {
-          this.error.set(err.error?.detail || 'Error al crear producto');
+          this.error.set(mensajeError(err, 'Error al crear producto'));
           this.cargando.set(false);
         },
       });
@@ -134,25 +147,30 @@ export class AdminProductos {
     this.productoIdImagen.set(null);
   }
 
-  onImagenSeleccionada(event: Event) {
-    const input = event.target as HTMLInputElement;
-    if (input.files?.length) {
-      this.imagenFile = input.files[0];
+  /** Sube los archivos elegidos uno por uno (cada petición debe pesar poco para Vercel). */
+  async subirImagenes(productoId: number, input: HTMLInputElement) {
+    const archivos = Array.from(input.files ?? []);
+    input.value = ''; // permite volver a elegir los mismos archivos
+    if (!archivos.length) return;
+    this.imagenError.set('');
+    const fallidas: string[] = [];
+    for (const [i, archivo] of archivos.entries()) {
+      this.subiendo.set(`${i + 1} de ${archivos.length}`);
+      try {
+        await firstValueFrom(this.productoService.subirImagen(productoId, archivo));
+      } catch (err) {
+        fallidas.push(`${archivo.name}: ${mensajeError(err, 'no se pudo subir')}`);
+      }
     }
+    this.subiendo.set('');
+    if (fallidas.length) this.imagenError.set(fallidas.join(' · '));
+    this.cargarProductos();
   }
 
-  subirImagen(productoId: number) {
-    if (!this.imagenFile) return;
-    this.imagenError.set('');
-    const formData = new FormData();
-    formData.append('file', this.imagenFile);
-    this.api.post(`/api/productos/${productoId}/imagenes`, formData).subscribe({
-      next: () => {
-        this.imagenFile = null;
-        this.productoIdImagen.set(productoId);
-        this.cargarProductos();
-      },
-      error: err => this.imagenError.set(err.error?.detail || 'Error al subir imagen'),
+  marcarPortada(productoId: number, imagenId: number) {
+    this.productoService.marcarPortada(productoId, imagenId).subscribe({
+      next: () => this.cargarProductos(),
+      error: err => this.error.set(mensajeError(err, 'No se pudo cambiar la portada')),
     });
   }
 

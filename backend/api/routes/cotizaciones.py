@@ -2,11 +2,12 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func
-from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, selectinload
 from backend.core.config import settings
 from backend.core.database import get_db
 from backend.core.deps import get_current_user, get_current_admin, get_usuario_verificado
-from backend.models.models import Categoria, Cotizacion, Favorito, Usuario
+from backend.models.models import Categoria, Cotizacion, Favorito, Producto, Usuario
 from backend.schemas.schemas import CotizacionCreate, CotizacionOut, FavoritoOut
 from backend.services.email_service import enviar_aviso_cotizacion_admin, enviar_confirmacion_cotizacion
 
@@ -86,7 +87,40 @@ def cambiar_estado(cotizacion_id: int, estado: str, db: Session = Depends(get_db
     db.commit()
     return {"mensaje": "Estado actualizado"}
 
-# Favoritos
+# Favoritos ("Guardados para después") de la cuenta con sesión iniciada
+@router.get("/favoritos", response_model=list[FavoritoOut])
+def mis_favoritos(db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    return (
+        db.query(Favorito)
+        .options(selectinload(Favorito.producto).selectinload(Producto.imagenes))
+        .filter(Favorito.usuario_id == usuario.id)
+        .order_by(Favorito.created_at.desc(), Favorito.id.desc())
+        .all()
+    )
+
+@router.put("/favoritos/{producto_id}", response_model=FavoritoOut)
+def guardar_favorito(producto_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    """Guarda un producto. Si ya estaba guardado, no pasa nada."""
+    if not db.query(Producto.id).filter(Producto.id == producto_id).first():
+        raise HTTPException(status_code=404, detail="Producto no encontrado")
+    favorito = db.query(Favorito).filter_by(usuario_id=usuario.id, producto_id=producto_id).first()
+    if not favorito:
+        favorito = Favorito(usuario_id=usuario.id, producto_id=producto_id)
+        db.add(favorito)
+        try:
+            db.commit()
+        except IntegrityError:  # dos clics seguidos
+            db.rollback()
+            favorito = db.query(Favorito).filter_by(usuario_id=usuario.id, producto_id=producto_id).one()
+        db.refresh(favorito)
+    return favorito
+
+@router.delete("/favoritos/{producto_id}", status_code=204)
+def quitar_favorito(producto_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
+    db.query(Favorito).filter_by(usuario_id=usuario.id, producto_id=producto_id).delete()
+    db.commit()
+
+# Favoritos por id de usuario (API anterior)
 @router.post("/usuarios/{usuario_id}/favoritos/{producto_id}", response_model=FavoritoOut, status_code=201)
 def agregar_favorito(usuario_id: int, producto_id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(get_current_user)):
     if usuario.id != usuario_id:

@@ -1,15 +1,25 @@
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ProductoService, Producto } from '../../services/productos';
+import { CarritoService } from '../../services/carrito';
+import { GuardadosService } from '../../services/guardados';
 import { SkeletonComponent } from '../../components/skeleton/skeleton';
+import { formatearPesos } from '../../utils/formato';
 
 @Component({
   selector: 'app-productos',
-  imports: [SkeletonComponent],
+  imports: [SkeletonComponent, RouterLink],
   templateUrl: './productos.html',
   styleUrl: './productos.css',
 })
 export class Productos {
   private productoService = inject(ProductoService);
+  carrito = inject(CarritoService);
+  guardados = inject(GuardadosService);
+  /** Id del producto recién agregado, para mostrar "✓ Agregado" un momento */
+  agregado = signal<number | null>(null);
+  private temporizador?: ReturnType<typeof setTimeout>;
+  pesos = formatearPesos;
 
   productos = signal<Producto[]>([]);
   cargando = signal(true);
@@ -40,8 +50,11 @@ export class Productos {
     this.cargarProductos();
   }
 
-  formatearPrecio(precio: string): string {
-    const num = Number(precio);
-    return '$' + num.toLocaleString('es-CO', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  agregar(p: Producto) {
+    if (this.carrito.agregar(p, 1) > 0) {
+      this.agregado.set(p.id);
+      clearTimeout(this.temporizador);
+      this.temporizador = setTimeout(() => this.agregado.set(null), 1500);
+    }
   }
 }

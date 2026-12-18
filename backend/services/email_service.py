@@ -8,12 +8,13 @@ import logging
 import smtplib
 import ssl
 from email.message import EmailMessage
+from decimal import Decimal
 from email.utils import formataddr, parseaddr
 from urllib.parse import quote
 
 from backend.core.config import settings
 from backend.core.security import create_email_token
-from backend.models.models import Cotizacion, Usuario
+from backend.models.models import Cotizacion, Pedido, Usuario
 
 logger = logging.getLogger(__name__)
 
@@ -217,3 +218,115 @@ def enviar_confirmacion_cotizacion(c: Cotizacion) -> bool:
         extra_html=_tabla_cotizacion(c, incluir_contacto=False),
     )
     return enviar_correo(c.email, asunto, texto, cuerpo)
+
+
+# --- Pedidos ---
+
+ENTREGAS = {"domicilio": "Envío a domicilio", "recoger": "Recoger en el taller"}
+
+
+def formatear_pesos(valor: Decimal) -> str:
+    """1250000 -> $1.250.000 (pesos colombianos, sin decimales)."""
+    return "$" + f"{int(round(valor)):,}".replace(",", ".")
+
+
+def _tabla_items(p: Pedido) -> str:
+    filas = "".join(
+        f'<tr><td style="padding:8px 8px 8px 0;font-size:14px;color:#141a26;">{html.escape(i.nombre)}'
+        + (f'<br><span style="font-size:12px;color:#6b7485;">Ref: {html.escape(i.referencia)}</span>' if i.referencia else "")
+        + f'</td><td style="padding:8px;font-size:14px;color:#3d4555;text-align:center;white-space:nowrap;">× {i.cantidad}</td>'
+        f'<td style="padding:8px 0 8px 8px;font-size:14px;color:#141a26;text-align:right;white-space:nowrap;">'
+        f"{formatear_pesos(i.precio_unitario * i.cantidad)}</td></tr>"
+        for i in p.items
+    )
+    return (
+        '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" '
+        'style="margin:0 0 8px;border-top:1px solid #e3e6eb;">'
+        f"{filas}"
+        '<tr><td colspan="2" style="padding:12px 0;border-top:1px solid #e3e6eb;font-size:15px;font-weight:bold;color:#141a26;">Total</td>'
+        f'<td style="padding:12px 0;border-top:1px solid #e3e6eb;font-size:15px;font-weight:bold;color:#141a26;text-align:right;white-space:nowrap;">{formatear_pesos(p.total)}</td></tr>'
+        "</table>"
+    )
+
+
+def _datos_entrega(p: Pedido, incluir_contacto: bool) -> list[tuple[str, str]]:
+    filas = []
+    if incluir_contacto:
+        filas += [("Cliente", p.nombre_cliente), ("Correo", p.email), ("Teléfono", p.telefono)]
+    filas.append(("Entrega", ENTREGAS.get(p.entrega, p.entrega)))
+    if p.direccion:
+        filas.append(("Dirección", p.direccion))
+    if p.notas:
+        filas.append(("Notas", p.notas))
+    return filas
+
+
+def _tabla_datos(filas: list[tuple[str, str]]) -> str:
+    celdas = "".join(
+        f'<tr><td style="padding:6px 12px 6px 0;font-size:14px;color:#6b7485;vertical-align:top;white-space:nowrap;">{k}</td>'
+        f'<td style="padding:6px 0;font-size:14px;color:#141a26;white-space:pre-line;">{html.escape(v)}</td></tr>'
+        for k, v in filas
+    )
+    return f'<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:16px 0 8px;">{celdas}</table>'
+
+
+def _texto_pedido(p: Pedido, incluir_contacto: bool) -> str:
+    lineas = [f"- {i.nombre} × {i.cantidad}: {formatear_pesos(i.precio_unitario * i.cantidad)}" for i in p.items]
+    lineas.append(f"Total: {formatear_pesos(p.total)}")
+    lineas.append("")
+    lineas += [f"{k}: {v}" for k, v in _datos_entrega(p, incluir_contacto)]
+    return "\n".join(lineas)
+
+
+def enviar_aviso_pedido_admin(p: Pedido, destinatarios: list[str]) -> None:
+    panel = f"{settings.url_frontend}/admin/pedidos"
+    whatsapp = enlace_whatsapp(
+        p.telefono,
+        f"Hola {_primer_nombre(p.nombre_cliente)}, te escribimos de {NOMBRE_MARCA} por tu pedido #{p.id} "
+        f"de {formatear_pesos(p.total)}.",
+    )
+    asunto = f"Nuevo pedido #{p.id}: {formatear_pesos(p.total)} — {p.nombre_cliente}"
+    texto = (
+        f"Llegó un nuevo pedido (#{p.id}).\n\n{_texto_pedido(p, incluir_contacto=True)}\n\n"
+        f"Escribirle por WhatsApp: {whatsapp}\nVer en el panel: {panel}\n\n"
+        "Si respondes este correo, la respuesta le llega al cliente."
+    )
+    extra = (
+        _tabla_items(p) + _tabla_datos(_datos_entrega(p, incluir_contacto=True))
+        + f'<p style="margin:16px 0 0;font-size:15px;"><a href="{whatsapp}" '
+        'style="color:#1f8a4c;font-weight:bold;text-decoration:none;">Escribirle por WhatsApp →</a></p>'
+    )
+    cuerpo = _plantilla(
+        titulo=f"Nuevo pedido #{p.id}",
+        parrafos=[f"<strong>{html.escape(p.nombre_cliente)}</strong> hizo un pedido por "
+                  f"<strong>{formatear_pesos(p.total)}</strong>. Escríbele para coordinar el pago y la entrega."],
+        boton_texto="Ver en el panel",
+        boton_url=panel,
+        nota="Si respondes este correo, la respuesta le llega directamente al cliente.",
+        extra_html=extra,
+    )
+    for destinatario in destinatarios:
+        enviar_correo(destinatario, asunto, texto, cuerpo, responder_a=p.email)
+
+
+def enviar_confirmacion_pedido(p: Pedido) -> bool:
+    enlace = f"{settings.url_frontend}/mis-pedidos"
+    nombre = _primer_nombre(p.nombre_cliente)
+    asunto = f"Recibimos tu pedido #{p.id} — {NOMBRE_MARCA}"
+    texto = (
+        f"Hola {nombre},\n\nRecibimos tu pedido #{p.id}. Te escribiremos pronto al {p.telefono} "
+        "para coordinar el pago y la entrega.\n\n"
+        f"{_texto_pedido(p, incluir_contacto=False)}\n\nPuedes ver tus pedidos aquí: {enlace}"
+    )
+    cuerpo = _plantilla(
+        titulo=f"¡Gracias por tu pedido, {html.escape(nombre)}!",
+        parrafos=[
+            f"Recibimos tu pedido <strong>#{p.id}</strong>.",
+            f"Te escribiremos pronto al <strong>{html.escape(p.telefono)}</strong> para coordinar el pago y la entrega.",
+        ],
+        boton_texto="Ver mis pedidos",
+        boton_url=enlace,
+        nota="Si no hiciste este pedido, respóndenos este correo para avisarnos.",
+        extra_html=_tabla_items(p) + _tabla_datos(_datos_entrega(p, incluir_contacto=False)),
+    )
+    return enviar_correo(p.email, asunto, texto, cuerpo)

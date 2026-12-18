@@ -1,0 +1,144 @@
+<main class="carrito">
+  <h1>Tu carrito</h1>
+
+  @if (carrito.items().length === 0) {
+    <div class="vacio">
+      <p>Tu carrito está vacío.</p>
+      <a routerLink="/productos" class="btn-principal">Ver productos</a>
+    </div>
+  } @else {
+    <div class="carrito-grid">
+      <section class="items" aria-label="Productos en el carrito">
+        @for (item of carrito.items(); track item.producto_id) {
+          <article class="item" [class.no-disponible]="!item.disponible">
+            <a class="item-foto" [routerLink]="['/productos', item.producto_id]">
+              @if (item.imagen_url) {
+                <img [src]="item.imagen_url" [alt]="item.nombre" loading="lazy" />
+              } @else {
+                <span>📦</span>
+              }
+            </a>
+            <div class="item-info">
+              <a class="item-nombre" [routerLink]="['/productos', item.producto_id]">{{ item.nombre }}</a>
+              @if (item.referencia) {
+                <span class="item-ref">Ref: {{ item.referencia }}</span>
+              }
+              <span class="item-precio">{{ pesos(item.precio) }} c/u</span>
+              @if (!item.disponible) {
+                <span class="item-alerta">Ya no está disponible. Quítalo para continuar.</span>
+              } @else if (item.cantidad >= item.stock) {
+                <span class="item-nota">Máximo disponible: {{ item.stock }}</span>
+              }
+              <div class="item-acciones">
+                @if (item.disponible) {
+                  <div class="cantidad" role="group" [attr.aria-label]="'Cantidad de ' + item.nombre">
+                    <button type="button" (click)="cambiar(item, -1)" [disabled]="item.cantidad <= 1" aria-label="Quitar una">−</button>
+                    <span>{{ item.cantidad }}</span>
+                    <button type="button" (click)="cambiar(item, 1)" [disabled]="item.cantidad >= item.stock" aria-label="Agregar una">+</button>
+                  </div>
+                  <button type="button" class="enlace" (click)="guardarParaDespues(item)">Guardar para después</button>
+                }
+                <button type="button" class="enlace quitar" (click)="carrito.quitar(item.producto_id)">Quitar</button>
+              </div>
+            </div>
+            <div class="item-subtotal">{{ item.disponible ? pesos(item.precio * item.cantidad) : '—' }}</div>
+          </article>
+        }
+      </section>
+
+      <aside class="resumen">
+        <h2>Resumen</h2>
+        <div class="fila"><span>Productos ({{ carrito.cantidadTotal() }})</span><span>{{ pesos(carrito.total()) }}</span></div>
+        <div class="fila nota-envio"><span>Envío</span><span>Se coordina contigo</span></div>
+        <div class="fila total"><span>Total</span><span>{{ pesos(carrito.total()) }}</span></div>
+
+        @if (!auth.sesionLista()) {
+          <p class="cargando">Cargando…</p>
+        } @else if (!auth.usuario()) {
+          <p class="explica">Para finalizar la compra necesitas una cuenta. Tu carrito se mantiene.</p>
+          <a class="btn-principal" routerLink="/login" [queryParams]="{ volver: '/carrito' }">Ingresar para continuar</a>
+          <a class="btn-secundario" routerLink="/registro">Crear cuenta</a>
+        } @else {
+          <form class="checkout" (ngSubmit)="hacerPedido()">
+            <fieldset class="entrega">
+              <legend>Entrega</legend>
+              <label [class.activa]="entrega() === 'recoger'">
+                <input type="radio" name="entrega" value="recoger" [ngModel]="entrega()" (ngModelChange)="entrega.set($event)" />
+                Recoger en el taller (Armenia)
+              </label>
+              <label [class.activa]="entrega() === 'domicilio'">
+                <input type="radio" name="entrega" value="domicilio" [ngModel]="entrega()" (ngModelChange)="entrega.set($event)" />
+                Envío a domicilio
+              </label>
+            </fieldset>
+
+            @if (entrega() === 'domicilio') {
+              <div class="campo">
+                <label for="direccion">Dirección de entrega</label>
+                <input id="direccion" type="text" name="direccion" maxlength="300" placeholder="Ciudad, barrio, dirección"
+                  [ngModel]="direccion()" (ngModelChange)="direccion.set($event)" />
+              </div>
+            }
+
+            <div class="campo">
+              <label for="telefono">Celular de contacto</label>
+              <div class="telefono">
+                <span>+57</span>
+                <input id="telefono" type="tel" name="telefono" maxlength="12" placeholder="300 111 1111"
+                  [value]="telefonoFormateado()" (input)="onTelefono($event)" />
+              </div>
+            </div>
+
+            <div class="campo">
+              <label for="notas">Notas (opcional)</label>
+              <textarea id="notas" name="notas" rows="2" maxlength="1000" placeholder="Horario para recibir, indicaciones…"
+                [ngModel]="notas()" (ngModelChange)="notas.set($event)"></textarea>
+            </div>
+
+            @if (error()) {
+              <div class="error" role="alert">{{ error() }}</div>
+            }
+
+            <button type="submit" class="btn-principal" [disabled]="enviando() || noDisponibles().length > 0">
+              {{ enviando() ? 'Enviando pedido…' : 'Hacer pedido' }}
+            </button>
+            <p class="explica">
+              Después de hacer el pedido te escribimos por WhatsApp para coordinar el pago y la entrega.
+              Pronto podrás pagar en línea.
+            </p>
+          </form>
+        }
+      </aside>
+    </div>
+  }
+
+  @if (auth.usuario() && guardados.lista().length) {
+    <section class="guardados" aria-label="Guardados para después">
+      <h2>Guardados para después ({{ guardados.lista().length }})</h2>
+      <div class="guardados-grid">
+        @for (g of guardados.lista(); track g.producto.id) {
+          <article class="guardado">
+            <a class="guardado-foto" [routerLink]="['/productos', g.producto.id]">
+              @if (g.producto.imagen_url) {
+                <img [src]="g.producto.imagen_url" [alt]="g.producto.nombre" loading="lazy" />
+              } @else {
+                <span>📦</span>
+              }
+            </a>
+            <a class="guardado-nombre" [routerLink]="['/productos', g.producto.id]">{{ g.producto.nombre }}</a>
+            <span class="guardado-precio">{{ pesos(g.producto.precio) }}</span>
+            <div class="guardado-acciones">
+              @if (g.producto.disponible && g.producto.stock > 0) {
+                <button type="button" class="btn-mover" (click)="moverAlCarrito(g.producto)"
+                  [disabled]="carrito.cantidadDe(g.producto.id) >= g.producto.stock">Mover al carrito</button>
+              } @else {
+                <span class="agotado">Agotado</span>
+              }
+              <button type="button" class="enlace quitar" (click)="guardados.quitar(g.producto.id)">Quitar</button>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+</main>

@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     VERCEL_PROJECT_PRODUCTION_URL: Optional[str] = None
 
     MAX_COTIZACIONES_POR_DIA: int = 5
+    MAX_PEDIDOS_POR_DIA: int = 10
 
     # Solo los usa el seed (python -m backend.services.seed), nunca la API.
     ADMIN_EMAIL: Optional[str] = None

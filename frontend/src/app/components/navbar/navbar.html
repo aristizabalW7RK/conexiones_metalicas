@@ -27,6 +27,7 @@
         @if (usuarioDesplegado()) {
           <ul class="dropdown-menu">
             <li><a routerLink="/perfil" (click)="usuarioDesplegado.set(false)">Mi Perfil</a></li>
+            <li><a routerLink="/mis-pedidos" (click)="usuarioDesplegado.set(false)">Mis pedidos</a></li>
             <li><a routerLink="/mis-cotizaciones" (click)="usuarioDesplegado.set(false)">Mis cotizaciones</a></li>
             <li><a (click)="logout()">Cerrar Sesión</a></li>
           </ul>
@@ -61,6 +62,17 @@
   </li>
 </ul>
 
+  <a class="btn-carrito" routerLink="/carrito" routerLinkActive="active"
+    [attr.aria-label]="'Carrito: ' + carrito.cantidadTotal() + ' productos'">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+    </svg>
+    @if (carrito.cantidadTotal() > 0) {
+      <span class="carrito-cuenta">{{ carrito.cantidadTotal() > 99 ? '99+' : carrito.cantidadTotal() }}</span>
+    }
+  </a>
+
   <div class="nav-menu" [class.abierto]="menuAbierto()">
     <div class="nav-menu-header">
       <a class="navbar-brand" routerLink="/">
@@ -78,6 +90,7 @@
           <li><a routerLink="/admin" routerLinkActive="active" (click)="toggleMenu()">Admin</a></li>
         }
         <li><a routerLink="/perfil" routerLinkActive="active" (click)="toggleMenu()">Mi Perfil</a></li>
+        <li><a routerLink="/mis-pedidos" routerLinkActive="active" (click)="toggleMenu()">Mis pedidos</a></li>
         <li><a routerLink="/mis-cotizaciones" routerLinkActive="active" (click)="toggleMenu()">Mis cotizaciones</a></li>
         <li><a (click)="logout(); toggleMenu()">Cerrar Sesión</a></li>
       } @else {

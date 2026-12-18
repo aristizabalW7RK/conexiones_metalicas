@@ -211,3 +211,50 @@ class TestSupabaseStorage:
         assert metodo == "DELETE"
         assert url == "https://proyecto.supabase.co/storage/v1/object/imagenes"
         assert kw["json"] == {"prefixes": ["abc.webp"]}
+
+
+class TestPortadaProducto:
+    def _subir(self, client, headers, producto_id, **params):
+        return client.post(
+            f"/api/productos/{producto_id}/imagenes", params=params,
+            files={"file": ("a.png", _imagen_bytes(), "image/png")}, headers=headers,
+        ).json()
+
+    def test_la_primera_imagen_es_portada_y_las_demas_van_en_orden(self, client, auth_headers):
+        producto_id = _crear_producto(client, auth_headers)
+        primera = self._subir(client, auth_headers, producto_id)
+        segunda = self._subir(client, auth_headers, producto_id)
+        tercera = self._subir(client, auth_headers, producto_id)
+        producto = client.get(f"/api/productos/{producto_id}").json()
+        assert producto["imagen_url"] == primera["url"]
+        assert [i["id"] for i in producto["imagenes"]] == [primera["id"], segunda["id"], tercera["id"]]
+        assert [i["orden"] for i in producto["imagenes"]] == [0, 1, 2]
+        assert [i["es_portada"] for i in producto["imagenes"]] == [True, False, False]
+
+    def test_cambiar_portada(self, client, auth_headers):
+        producto_id = _crear_producto(client, auth_headers)
+        self._subir(client, auth_headers, producto_id)
+        segunda = self._subir(client, auth_headers, producto_id)
+        resp = client.put(f"/api/productos/{producto_id}/imagenes/{segunda['id']}/portada", headers=auth_headers)
+        assert resp.status_code == 200
+        producto = client.get(f"/api/productos/{producto_id}").json()
+        assert producto["imagen_url"] == segunda["url"]
+        assert sum(i["es_portada"] for i in producto["imagenes"]) == 1
+
+    def test_borrar_la_portada_pasa_a_la_siguiente(self, client, auth_headers):
+        producto_id = _crear_producto(client, auth_headers)
+        primera = self._subir(client, auth_headers, producto_id)
+        segunda = self._subir(client, auth_headers, producto_id)
+        client.delete(f"/api/productos/{producto_id}/imagenes/{primera['id']}", headers=auth_headers)
+        producto = client.get(f"/api/productos/{producto_id}").json()
+        assert producto["imagen_url"] == segunda["url"]
+        assert producto["imagenes"][0]["es_portada"] is True
+
+    def test_portada_requiere_admin_y_imagen_del_producto(self, client, auth_headers, auth_data):
+        producto_id = _crear_producto(client, auth_headers)
+        imagen = self._subir(client, auth_headers, producto_id)
+        otro = _crear_producto(client, auth_headers)
+        assert client.put(f"/api/productos/{producto_id}/imagenes/{imagen['id']}/portada",
+                          headers=auth_data["headers"]).status_code == 403
+        assert client.put(f"/api/productos/{otro}/imagenes/{imagen['id']}/portada",
+                          headers=auth_headers).status_code == 404

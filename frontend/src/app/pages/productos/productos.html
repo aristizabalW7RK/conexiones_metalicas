@@ -25,7 +25,7 @@
     <section class="productos-grid">
       @for (prod of productos(); track prod.id) {
         <article class="producto-card">
-          <div class="producto-imagen-wrapper">
+          <a class="producto-imagen-wrapper" [routerLink]="['/productos', prod.id]" [attr.aria-label]="'Ver ' + prod.nombre">
             @if (prod.imagen_url) {
               <img [src]="prod.imagen_url" [alt]="prod.nombre" class="producto-imagen" loading="lazy" />
             } @else {
@@ -33,9 +33,18 @@
                 <span>📦</span>
               </div>
             }
-          </div>
+            @if (prod.imagenes.length > 1) {
+              <span class="producto-num-fotos">{{ prod.imagenes.length }} fotos</span>
+            }
+          </a>
+          <button type="button" class="btn-corazon" [class.guardado]="guardados.estaGuardado(prod.id)"
+            (click)="guardados.alternar(prod)"
+            [attr.aria-label]="guardados.estaGuardado(prod.id) ? 'Quitar de guardados' : 'Guardar para después'"
+            [attr.aria-pressed]="guardados.estaGuardado(prod.id)">
+            {{ guardados.estaGuardado(prod.id) ? '♥' : '♡' }}
+          </button>
           <div class="producto-info">
-            <h3 class="producto-nombre">{{ prod.nombre }}</h3>
+            <h3 class="producto-nombre"><a [routerLink]="['/productos', prod.id]">{{ prod.nombre }}</a></h3>
             @if (prod.referencia) {
               <span class="producto-referencia">Ref: {{ prod.referencia }}</span>
             }
@@ -43,10 +52,23 @@
               <p class="producto-descripcion">{{ prod.descripcion }}</p>
             }
             <div class="producto-footer">
-              <span class="producto-precio">{{ formatearPrecio(prod.precio) }}</span>
+              <span class="producto-precio">{{ pesos(prod.precio) }}</span>
               <span class="producto-stock" [class.sin-stock]="prod.stock === 0">
-                {{ prod.stock > 0 ? prod.stock + ' en stock' : 'Sin stock' }}
+                {{ prod.stock > 0 ? prod.stock + ' en stock' : 'Agotado' }}
               </span>
+            </div>
+            <div class="producto-acciones">
+              <a class="btn-ver" [routerLink]="['/productos', prod.id]">Ver detalles</a>
+              <button type="button" class="btn-agregar" (click)="agregar(prod)"
+                [disabled]="prod.stock === 0 || carrito.cantidadDe(prod.id) >= prod.stock">
+                @if (agregado() === prod.id) {
+                  ✓ Agregado
+                } @else if (prod.stock > 0 && carrito.cantidadDe(prod.id) >= prod.stock) {
+                  En el carrito
+                } @else {
+                  Agregar al carrito
+                }
+              </button>
             </div>
           </div>
         </article>

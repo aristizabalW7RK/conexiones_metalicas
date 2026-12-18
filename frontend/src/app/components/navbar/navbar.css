@@ -147,6 +147,7 @@
 }
 
 .navbar-links {
+  margin-left: auto;
   display: flex;
   gap: 1.5rem;
   align-items: center;
@@ -311,4 +312,41 @@
 .dropdown-menu a:hover {
   background: var(--border-color);
   color: var(--azul);
+}
+/* Carrito: siempre visible, también en el celular */
+.btn-carrito {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-left: 1.2rem;
+  padding: 0.3rem;
+  color: var(--text-primary);
+  transition: color 0.3s ease;
+}
+
+.btn-carrito:hover,
+.btn-carrito.active {
+  color: var(--azul);
+}
+
+.carrito-cuenta {
+  position: absolute;
+  top: -6px;
+  right: -9px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--acento-fondo);
+  color: var(--sobre-color);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 19px;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .btn-carrito {
+    margin-left: auto;
+  }
 }

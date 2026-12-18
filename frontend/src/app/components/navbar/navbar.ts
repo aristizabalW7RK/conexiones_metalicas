@@ -2,6 +2,7 @@ import { Component, signal, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { TemaService } from '../../services/tema';
 import { AuthService } from '../../services/auth';
+import { CarritoService } from '../../services/carrito';
 
 @Component({
   selector: 'app-navbar',
@@ -13,6 +14,7 @@ export class Navbar {
   menuAbierto = signal(false);
   usuarioDesplegado = signal(false);
   authService = inject(AuthService);
+  carrito = inject(CarritoService);
   private router = inject(Router);
 
   constructor(public temaService: TemaService) {}

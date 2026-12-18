@@ -98,3 +98,10 @@ class TestProductos:
         }, headers=auth_headers)
         response = client.get("/api/productos?solo_disponibles=false")
         assert len(response.json()) == 2
+
+
+class TestValidacionProducto:
+    def test_rechaza_precio_cero_o_negativo_y_stock_negativo(self, client, auth_headers):
+        for datos in ({"nombre": "X", "precio": 0}, {"nombre": "X", "precio": -5},
+                      {"nombre": "X", "precio": 10, "stock": -1}, {"nombre": "   ", "precio": 10}):
+            assert client.post("/api/productos", json=datos, headers=auth_headers).status_code == 422, datos

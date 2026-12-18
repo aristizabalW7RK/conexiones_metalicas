@@ -1,0 +1,105 @@
+<main class="detalle">
+  <a routerLink="/productos" class="volver">← Todos los productos</a>
+
+  @if (cargando()) {
+    <div class="detalle-grid esqueleto" aria-busy="true">
+      <div class="galeria"><div class="foto-principal"></div></div>
+      <div class="info">
+        <div class="linea ancha"></div>
+        <div class="linea"></div>
+        <div class="linea corta"></div>
+      </div>
+    </div>
+  } @else if (error()) {
+    <div class="estado-error">
+      <p>{{ error() }}</p>
+      <a routerLink="/productos" class="btn-principal">Ver productos</a>
+    </div>
+  } @else if (producto(); as p) {
+    <div class="detalle-grid">
+      <section class="galeria" aria-label="Imágenes del producto">
+        <div class="foto-principal">
+          @if (imagenes().length) {
+            <button type="button" class="foto-boton" (click)="visorAbierto.set(true)" aria-label="Ver imagen en grande">
+              <img [src]="imagenes()[indice()]" [alt]="p.nombre" />
+              <span class="lupa" aria-hidden="true">⤢ Ampliar</span>
+            </button>
+            @if (imagenes().length > 1) {
+              <button type="button" class="flecha prev" aria-label="Imagen anterior"
+                (click)="indice.set((indice() - 1 + imagenes().length) % imagenes().length)">‹</button>
+              <button type="button" class="flecha next" aria-label="Imagen siguiente"
+                (click)="indice.set((indice() + 1) % imagenes().length)">›</button>
+            }
+          } @else {
+            <div class="sin-foto"><span>📦</span><p>Sin imágenes</p></div>
+          }
+        </div>
+        @if (imagenes().length > 1) {
+          <div class="miniaturas">
+            @for (url of imagenes(); track url; let i = $index) {
+              <button type="button" class="miniatura" [class.activa]="i === indice()" (click)="indice.set(i)"
+                [attr.aria-label]="'Ver imagen ' + (i + 1)">
+                <img [src]="url" alt="" loading="lazy" />
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      <section class="info">
+        <h1>{{ p.nombre }}</h1>
+        @if (p.referencia) {
+          <span class="referencia">Ref: {{ p.referencia }}</span>
+        }
+        <div class="precio">{{ pesos(p.precio) }}</div>
+        <span class="stock" [class.agotado]="p.stock === 0">
+          {{ p.stock === 0 ? 'Agotado' : p.stock === 1 ? '¡Última unidad!' : p.stock + ' disponibles' }}
+        </span>
+
+        @if (p.descripcion) {
+          <div class="descripcion">
+            <h2>Descripción</h2>
+            <p>{{ p.descripcion }}</p>
+          </div>
+        }
+
+        <div class="compra">
+          @if (p.stock > 0 && maximo() > 0) {
+            <div class="cantidad" role="group" aria-label="Cantidad">
+              <button type="button" (click)="cambiarCantidad(-1)" [disabled]="cantidad() <= 1" aria-label="Quitar una">−</button>
+              <span aria-live="polite">{{ cantidad() }}</span>
+              <button type="button" (click)="cambiarCantidad(1)" [disabled]="cantidad() >= maximo()" aria-label="Agregar una">+</button>
+            </div>
+            <button type="button" class="btn-principal" (click)="agregar()">Agregar al carrito</button>
+          } @else if (p.stock > 0) {
+            <p class="nota">Ya tienes en el carrito todas las unidades disponibles.</p>
+          } @else {
+            <button type="button" class="btn-principal" disabled>Agotado</button>
+          }
+          <button type="button" class="btn-guardar" [class.guardado]="guardados.estaGuardado(p.id)"
+            (click)="guardados.alternar(p)" [attr.aria-pressed]="guardados.estaGuardado(p.id)">
+            {{ guardados.estaGuardado(p.id) ? '♥ Guardado' : '♡ Guardar para después' }}
+          </button>
+        </div>
+
+        @if (aviso()) {
+          <div class="aviso" role="status">
+            {{ aviso() }} <a routerLink="/carrito">Ver carrito →</a>
+          </div>
+        } @else if (enCarrito() > 0) {
+          <p class="nota">Tienes {{ enCarrito() }} en el carrito. <a routerLink="/carrito">Ver carrito →</a></p>
+        }
+
+        <p class="a-medida">
+          ¿Lo necesitas a la medida o en otra cantidad?
+          <a routerLink="/cotizacion">Solicita una cotización</a>
+        </p>
+      </section>
+    </div>
+
+    @if (visorAbierto()) {
+      <app-visor-imagenes [imagenes]="imagenes()" [(indice)]="indice" [titulo]="p.nombre"
+        (cerrar)="visorAbierto.set(false)" />
+    }
+  }
+</main>

@@ -1,0 +1,70 @@
+<main class="admin-pedidos">
+  <div class="admin-header">
+    <a routerLink="/admin" class="btn-volver">← Admin</a>
+    <h1>Pedidos</h1>
+  </div>
+
+  <div class="filtros" role="group" aria-label="Filtrar por estado">
+    <button type="button" [class.activo]="filtro() === ''" (click)="filtro.set('')">Todos ({{ pedidos().length }})</button>
+    @for (e of estados; track e) {
+      <button type="button" [class.activo]="filtro() === e" (click)="filtro.set(e)">{{ etiqueta(e) }} ({{ cuenta(e) }})</button>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="error-mensaje" role="alert">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <app-skeleton tipo="card-list" [cantidad]="3" />
+  } @else if (filtrados().length === 0) {
+    <p class="vacio">{{ filtro() ? 'No hay pedidos en este estado.' : 'Aún no hay pedidos.' }}</p>
+  }
+
+  <div class="lista">
+    @for (p of filtrados(); track p.id) {
+      <article class="pedido" [class]="'estado-' + p.estado">
+        <div class="card-header">
+          <div>
+            <h3>#{{ p.id }} · {{ p.nombre_cliente }}</h3>
+            <span class="fecha">{{ p.created_at | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <strong class="total">{{ pesos(p.total) }}</strong>
+        </div>
+
+        <ul class="items">
+          @for (i of p.items; track i.id) {
+            <li>
+              <span>{{ i.cantidad }} × {{ i.nombre }} @if (i.referencia) { <small>({{ i.referencia }})</small> }</span>
+              <span>{{ subtotal(i.precio_unitario, i.cantidad) }}</span>
+            </li>
+          }
+        </ul>
+
+        <div class="datos">
+          <p><strong>Email: </strong><a [href]="'mailto:' + p.email">{{ p.email }}</a></p>
+          <p><strong>Teléfono: </strong>{{ p.telefono }}</p>
+          <p><strong>Entrega: </strong>{{ entregas[p.entrega] || p.entrega }}</p>
+          @if (p.direccion) {
+            <p><strong>Dirección: </strong>{{ p.direccion }}</p>
+          }
+          @if (p.notas) {
+            <p class="notas"><strong>Notas: </strong>{{ p.notas }}</p>
+          }
+        </div>
+
+        <div class="card-actions">
+          <a class="btn-whatsapp" [href]="whatsapp(p)" target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a>
+          <label class="estado-select">
+            Estado
+            <select #sel (change)="cambiarEstado(p, sel)" [disabled]="p.estado === 'cancelado'">
+              @for (e of estados; track e) {
+                <option [value]="e" [selected]="p.estado === e">{{ etiqueta(e) }}</option>
+              }
+            </select>
+          </label>
+        </div>
+      </article>
+    }
+  </div>
+</main>
